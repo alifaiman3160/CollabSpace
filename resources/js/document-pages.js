@@ -180,3 +180,24 @@ export const peekPlan = (current, total) => ({
     edgesRight: Math.max(0, Math.min(3, total - current - 2)),
     newSheet: current === total - 1,
 })
+
+/*
+ * Older bodies, brought into the shape the editor works with, ON LOAD ONLY (the stored text is never rewritten by
+ * opening a document; the editor posts the original back until the writer changes something).
+ *
+ * A body with no block-level tag (plain text, or text with a few inline tags) separates its lines with raw
+ * new lines, which html collapses into one run-on line. Each new line becomes a line break so it reads as it was
+ * written; CR LF and CR count as one new line. A body that already has blocks is left exactly as it is.
+ * Nothing, null and non-text values give an empty body.
+ */
+const BLOCK_TAG = /<(p|h[1-6]|div|ul|ol|li|table|blockquote|figure|hr|pre)\b/i
+
+export const legacyToHtml = (value) => {
+    if (value === null || value === undefined) return ''
+
+    const html = String(value)
+
+    if (html.trim() === '' || BLOCK_TAG.test(html)) return html
+
+    return html.replace(/\r\n|\r|\n/g, '<br>')
+}

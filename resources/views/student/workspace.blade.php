@@ -18,25 +18,6 @@
         @php
             $palette = \App\Support\SubjectPalette::for($group->subject_id);
             $openTotal = $group->tasks_total - $group->tasks_done;
-
-            $activityLabels = [
-                'task_created' => 'created a task',
-                'task_completed' => 'completed a task',
-                'message_sent' => 'posted a message',
-                'file_uploaded' => 'uploaded a file',
-                'document_created' => 'created a document',
-                'document_edited' => 'edited a document',
-                'document_deleted' => 'removed a document',
-            ];
-            $activityIcons = [
-                'task_created' => 'plus',
-                'task_completed' => 'check',
-                'message_sent' => 'chat',
-                'file_uploaded' => 'file',
-                'document_created' => 'file',
-                'document_edited' => 'edit',
-                'document_deleted' => 'trash',
-            ];
         @endphp
 
         <div class="flex flex-col gap-[18px]">
@@ -165,13 +146,13 @@
                             @forelse ($recentActivity as $entry)
                                 <article class="flex items-start gap-2.5 rounded-card bg-surface-soft p-3">
                                     <span class="flex size-8 shrink-0 items-center justify-center rounded-[11px] bg-surface text-ink-600">
-                                        <x-icon :name="$activityIcons[$entry->activity_type] ?? 'circle'" size="15" />
+                                        <x-icon :name="\App\Support\ActivityLabels::icon($entry->activity_type)" size="15" />
                                     </span>
                                     <div class="flex min-w-0 flex-col gap-0.5">
                                         <p class="text-meta leading-[1.4]">
                                             <span class="font-bold">{{ $entry->user->name }}</span>
                                             <span class="text-ink-400">
-                                                {{ $activityLabels[$entry->activity_type] ?? $entry->activity_type }}
+                                                {{ \App\Support\ActivityLabels::describe($entry) }}
                                             </span>
                                         </p>
                                         <span class="text-tiny text-ink-300">

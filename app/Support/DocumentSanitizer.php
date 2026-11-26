@@ -224,6 +224,13 @@ class DocumentSanitizer
             return nl2br(e($content));
         }
 
-        return $this->clean($content);
+        $clean = $this->clean($content);
+
+        // Text with a few inline tags but no blocks keeps its lines, the way a plain-text body does.
+        if (! preg_match('/<(p|h[1-6]|div|ul|ol|li|table|blockquote|figure|hr|pre)\b/i', $clean) && str_contains($clean, "\n")) {
+            return nl2br($clean);
+        }
+
+        return $clean;
     }
 }

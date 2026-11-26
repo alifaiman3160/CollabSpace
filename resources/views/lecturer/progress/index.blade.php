@@ -81,7 +81,7 @@
                                 <x-avatar :name="$entry->user->name" size="sm" />
                                 <span class="min-w-0 flex-1 truncate text-meta">
                                     <span class="font-bold">{{ $entry->user->name }}</span>
-                                    <span class="text-ink-400">{{ \App\Support\ActivityLabels::label($entry->activity_type) }}</span>
+                                    <span class="text-ink-400">{{ \App\Support\ActivityLabels::describe($entry) }}</span>
                                 </span>
                                 <span class="max-w-[7rem] shrink-0 truncate rounded-pill px-2 py-0.5 text-label font-bold" style="background-color: {{ $colour['bg'] }}; box-shadow: inset 0 0 0 1px {{ $colour['border'] }};" title="{{ $entryGroup->name }}">{{ $entryGroup->name }}</span>
                                 <span class="shrink-0 text-tiny text-ink-300">{{ $entry->created_at->diffForHumans(short: true) }}</span>

@@ -8,7 +8,6 @@
     ];
 
     $palette = \App\Support\SubjectPalette::for($group->subject_id);
-    $activityLabels = \App\Support\ActivityLabels::LABELS;
 @endphp
 
 {{-- The back link is withheld when the lecturer has only one group, because
@@ -294,7 +293,7 @@
                                 <div class="flex items-center gap-2.5 rounded-card bg-surface-soft px-3.5 py-2.5">
                                     <span class="truncate text-meta">
                                         <span class="font-bold">{{ $entry->user->name }}</span>
-                                        <span class="text-ink-400">{{ $activityLabels[$entry->activity_type] ?? $entry->activity_type }}</span>
+                                        <span class="text-ink-400">{{ \App\Support\ActivityLabels::describe($entry) }}</span>
                                     </span>
                                     <span class="ml-auto shrink-0 text-tiny text-ink-300">{{ $entry->created_at->diffForHumans(short: true) }}</span>
                                 </div>

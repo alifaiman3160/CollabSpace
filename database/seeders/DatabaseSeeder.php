@@ -316,6 +316,8 @@ class DatabaseSeeder extends Seeder
     /** Creates the document with its first version and logs the creation. */
     protected function document(Group $group, User $creator, string $title, string $content, CarbonImmutable $at): Document
     {
+        $content = $this->body($content);
+
         $document = Document::create([
             'group_id' => $group->id,
             'created_by' => $creator->id,
@@ -340,9 +342,35 @@ class DatabaseSeeder extends Seeder
         return $document;
     }
 
+    /**
+     * The demo text is written as plain paragraphs in this file; it is stored in the shape the editor itself
+     * produces: one <p> per paragraph (lines inside a paragraph joined with <br>), and a short line with no full
+     * stop that stands alone becomes an <h2>. The text is escaped, so nothing written here can be read as markup.
+     */
+    protected function body(string $text): string
+    {
+        $blocks = [];
+
+        foreach (preg_split('/\n{2,}/', trim(str_replace("\r\n", "\n", $text))) ?: [] as $paragraph) {
+            $lines = array_map('trim', explode("\n", $paragraph));
+
+            if (count($lines) === 1 && mb_strlen($lines[0]) <= 48 && ! str_ends_with($lines[0], '.') && ! preg_match('/^(Task|TC|FR|NFR|H)\d/', $lines[0])) {
+                $blocks[] = '<h2>'.e($lines[0]).'</h2>';
+
+                continue;
+            }
+
+            $blocks[] = '<p>'.implode('<br>', array_map('e', $lines)).'</p>';
+        }
+
+        return implode('', $blocks);
+    }
+
     /** Appends the next version and logs the edit. */
     protected function revise(Document $document, User $editor, string $content, CarbonImmutable $at): void
     {
+        $content = $this->body($content);
+
         $next = (int) $document->versions()->max('version_no') + 1;
 
         $version = new DocumentVersion([

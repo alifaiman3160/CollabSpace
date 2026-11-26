@@ -1,5 +1,5 @@
 import {
-    splitPages, joinPages, splitPageAtCaret, cascadeOverflow, isPageEmpty, removePage, textOf, peekPlan,
+    splitPages, joinPages, splitPageAtCaret, cascadeOverflow, isPageEmpty, removePage, textOf, peekPlan, legacyToHtml,
 } from './document-pages'
 import {
     withStyle, parseStyle, commonValue, clampLineHeight, spacingOf, stepIndent, applyToBlocks, firstLineChanges,
@@ -40,7 +40,9 @@ const EMPTY_FORMAT = {
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default (config) => ({
-    pages: splitPages(config.value ?? ''),
+    pages: splitPages(legacyToHtml(config.value)),
+    failed: false,
+    rawText: '',
     current: 0,
     content: config.value ?? '',
     original: config.value ?? '',
@@ -84,6 +86,18 @@ export default (config) => ({
     },
 
     init() {
+        try {
+            this.start()
+        } catch (error) {
+            /* Never an empty white page: say so, show the stored text as it is, and keep it as the body to post. */
+            console.error('The document editor could not open this body.', error)
+            this.failed = true
+            this.rawText = this.original
+            this.content = this.original
+        }
+    },
+
+    start() {
         this.baseline = joinPages(this.pages)
         this.load(0)
 
@@ -135,6 +149,10 @@ export default (config) => ({
             const nodes = run
             run = []
 
+            /* Where the blocks go is fixed BEFORE anything moves: the nodes are about to be put inside new paragraphs,
+               so none of them can be the reference (it would no longer be a child of the sheet). */
+            const after = nodes[nodes.length - 1].nextSibling
+
             const lines = [[]]
 
             nodes.forEach((node) => {
@@ -171,9 +189,7 @@ export default (config) => ({
                 line.forEach((node) => paragraph.appendChild(node))
             })
 
-            const before = nodes[0]
-
-            made.forEach((block) => el.insertBefore(block, before))
+            made.forEach((block) => el.insertBefore(block, after))
             nodes.forEach((node) => node.remove())
         }
 

@@ -60,8 +60,15 @@
 
     <span class="text-meta font-bold text-ink-700">{{ $label }}</span>
 
+    {{-- If the editor cannot open an old body, say so and show the stored text as it is. The stored body is untouched and is what the form still posts. --}}
+    <div x-show="failed" x-cloak role="alert" class="flex flex-col gap-3 rounded-[16px] border border-surface-line bg-surface-soft p-4">
+        <p class="text-body font-semibold text-ink">This document could not be opened in the editor.</p>
+        <p class="text-meta text-ink-600">Its text is shown below and has not been changed. You can copy it, or reload the page and try again.</p>
+        <pre class="max-h-[60vh] overflow-auto whitespace-pre-wrap rounded-[12px] bg-surface p-3 text-body text-ink" x-text="rawText"></pre>
+    </div>
+
     {{-- overflow-clip, not -hidden: it rounds the corners without making this a scroll container, so the ribbon can stay stuck to the top of the screen while a long page is written. --}}
-    <div class="overflow-clip rounded-[16px] border border-surface-line bg-surface focus-within:ring-2 focus-within:ring-ink/10">
+    <div x-show="! failed" class="overflow-clip rounded-[16px] border border-surface-line bg-surface focus-within:ring-2 focus-within:ring-ink/10">
 
         @php
             $btn = 'flex size-8 shrink-0 items-center justify-center rounded-pill text-ink-600 hover:bg-surface-hover hover:text-ink';
@@ -73,7 +80,7 @@
             // whole block when the window is narrow, never half of it.
             $group = 'flex grow basis-auto flex-col justify-between gap-1 border-l border-surface-line px-3';
             $row = 'flex h-8 flex-nowrap items-center justify-center gap-1';
-            $name = 'text-center text-[10px] font-bold uppercase leading-none tracking-wide text-ink-400';
+            $groupLabel = 'text-center text-[10px] font-bold uppercase leading-none tracking-wide text-ink-400';
         @endphp
 
         {{-- The ribbon: formatting, paragraph, spacing, styles and insert groups, then (on the right) the page controls and
@@ -97,7 +104,7 @@
                     </button>
                   </div>
                 </div>
-                <span class="{{ $name }}" aria-hidden="true">&nbsp;</span>
+                <span class="{{ $groupLabel }}" aria-hidden="true">&nbsp;</span>
             </div>
 
             {{-- FONT --}}
@@ -176,7 +183,7 @@
                                 class="interactive {{ $pill }} !text-ink-400">Clear</button>
                     </div>
                 </div>
-                <span class="{{ $name }}">Font</span>
+                <span class="{{ $groupLabel }}">Font</span>
             </div>
 
             {{-- PARAGRAPH --}}
@@ -212,7 +219,7 @@
                         <span class="text-tiny font-semibold text-ink-400" x-show="fmt.indent === 'mixed'" x-cloak>Mixed indent</span>
                     </div>
                 </div>
-                <span class="{{ $name }}">Paragraph</span>
+                <span class="{{ $groupLabel }}">Paragraph</span>
             </div>
 
             {{-- SPACING: line spacing, then the space before and after the paragraph --}}
@@ -250,7 +257,7 @@
                         </select>
                     </div>
                 </div>
-                <span class="{{ $name }}">Spacing</span>
+                <span class="{{ $groupLabel }}">Spacing</span>
             </div>
 
             {{-- STYLES --}}
@@ -266,7 +273,7 @@
                         </div>
                     @endforeach
                 </div>
-                <span class="{{ $name }}">Styles</span>
+                <span class="{{ $groupLabel }}">Styles</span>
             </div>
 
             {{-- INSERT: things that are put into the document rather than applied to text --}}
@@ -302,7 +309,7 @@
                         <button type="button" x-on:click="removeToc()" x-show="hasToc" x-cloak title="Remove the table of contents" aria-label="Remove contents" class="interactive {{ $btn }} !text-danger-text"><x-icon name="trash" size="15" /></button>
                     </div>
                 </div>
-                <span class="{{ $name }}">Insert</span>
+                <span class="{{ $groupLabel }}">Insert</span>
             </div>
 
             {{-- PICTURE: appears only while a picture is picked --}}
@@ -322,7 +329,7 @@
                             <button type="button" x-on:click="removePicture()" class="interactive {{ $pill }} !text-danger-text">Remove</button>
                         </div>
                     </div>
-                    <span class="{{ $name }}">Picture</span>
+                    <span class="{{ $groupLabel }}">Picture</span>
                 </div>
             </template>
 

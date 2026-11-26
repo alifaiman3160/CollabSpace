@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
     PAGE_BREAK, splitPages, joinPages, splitHtmlAtTextOffset, splitPageAtCaret,
-    cascadeOverflow, isPageEmpty, removePage, textLength,
+    cascadeOverflow, isPageEmpty, removePage, textLength, legacyToHtml,
 } from '../../resources/js/document-pages.js'
 
 test('a body with no marker is one page', () => {
@@ -119,3 +119,31 @@ test('the marker constant is itself recognised by split', () => {
 function textOnly(html) {
     return html.replace(/<[^>]*>/g, '')
 }
+
+test('an old body is brought into shape on load: nothing and null give an empty body, and white space is left as it is', () => {
+    assert.equal(legacyToHtml(null), '')
+    assert.equal(legacyToHtml(undefined), '')
+    assert.equal(legacyToHtml(''), '')
+    assert.equal(legacyToHtml('  \n\n '), '  \n\n ')
+    assert.deepEqual(splitPages(legacyToHtml(null)), [''])
+})
+
+test('plain text keeps its lines: every new line (LF, CR LF or CR) becomes a line break', () => {
+    assert.equal(legacyToHtml('a\nb'), 'a<br>b')
+    assert.equal(legacyToHtml('a\r\nb\rc'), 'a<br>b<br>c')
+    assert.equal(legacyToHtml('1.1 Background\n\nText'), '1.1 Background<br><br>Text')
+})
+
+test('text with inline tags only is treated the same way, and a body that already has blocks is left exactly as it is', () => {
+    assert.equal(legacyToHtml('Some <b>bold</b>\nmore'), 'Some <b>bold</b><br>more')
+    assert.equal(legacyToHtml('<p>a</p>\n<p>b</p>'), '<p>a</p>\n<p>b</p>')
+    assert.equal(legacyToHtml('<h2>T</h2>\ntext'), '<h2>T</h2>\ntext')
+    assert.equal(legacyToHtml('a<br>b'), 'a<br>b')
+})
+
+test('a missing, a lone or a doubled page-break marker still gives pages and never throws', () => {
+    assert.deepEqual(splitPages(legacyToHtml('plain\ntext')), ['plain<br>text'])
+    assert.deepEqual(splitPages(legacyToHtml(PAGE_BREAK)), ['', ''])
+    assert.deepEqual(splitPages(legacyToHtml(PAGE_BREAK + PAGE_BREAK)), ['', '', ''])
+    assert.deepEqual(splitPages(legacyToHtml(12)), ['12'])
+})

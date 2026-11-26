@@ -11,25 +11,6 @@
         <x-button :href="route('lecturer.groups.create')" icon="plus">Add one group</x-button>
     </x-slot:actions>
 
-    @php
-        $activityLabels = [
-            'task_created' => 'created a task',
-            'task_completed' => 'completed a task',
-            'message_sent' => 'posted a message',
-            'file_uploaded' => 'uploaded a file',
-            'document_created' => 'created a document',
-            'document_edited' => 'edited a document',
-        ];
-        $activityIcons = [
-            'task_created' => 'plus',
-            'task_completed' => 'check',
-            'message_sent' => 'chat',
-            'file_uploaded' => 'file',
-            'document_created' => 'file',
-            'document_edited' => 'edit',
-        ];
-    @endphp
-
     <div class="flex flex-col gap-[18px]">
 
         <x-flash />
@@ -168,7 +149,7 @@
                                     <span class="shrink-0 text-tiny text-ink-300">{{ $entry->created_at->diffForHumans(short: true) }}</span>
                                 </div>
                                 <p class="line-clamp-2 text-meta text-ink-400">
-                                    {{ $activityLabels[$entry->activity_type] ?? $entry->activity_type }} · {{ $entry->group->name }}
+                                    {{ \App\Support\ActivityLabels::describe($entry) }} · {{ $entry->group->name }}
                                 </p>
                             </div>
                         </article>

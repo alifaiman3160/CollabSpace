@@ -139,7 +139,7 @@
 
                         <dl class="grid max-w-md grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 text-meta" data-weights>
                             @foreach ($weights as $type => $weight)
-                                <dt class="text-ink-600">{{ $labels[$type] ?? str($type)->replace('_', ' ')->ucfirst() }}</dt>
+                                <dt class="text-ink-600">{{ $labels[$type] ?? ucfirst(\App\Support\ActivityLabels::label($type)) }}</dt>
                                 <dd class="text-right font-bold tabular-nums">{{ (int) $weight }} {{ Str::plural('point', (int) $weight) }}</dd>
                             @endforeach
                         </dl>
