@@ -11,10 +11,12 @@
 
 ```bash
 composer install && npm install
-php artisan migrate --seed
+php artisan migrate --seed   # local demo data only, see the warning below
 npm run build          # or `npm run dev` while editing styles; see docs/FRONTEND-DEV.md
 php artisan serve
 ```
+
+**Seeding is for local demo data only.** `php artisan migrate --seed` and `php artisan db:seed` create demo accounts, including an administrator, with known passwords. Never run them on a deployed server. For production setup see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Backing up and restoring the database and the private files (group files and document pictures): see [docs/BACKUP.md](docs/BACKUP.md).
 

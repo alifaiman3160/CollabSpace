@@ -48,7 +48,9 @@ class DashboardController extends LecturerController
             ->join('groups', 'groups.id', '=', 'group_members.group_id')
             ->whereIn('groups.id', $groupIds)
             ->groupBy('groups.subject_id')
-            ->selectRaw('groups.subject_id as subject_id, count(distinct group_members.user_id) as total')
+            // "groups" is reserved in MySQL 8, so the builder (not the raw text) names it and quotes it.
+            ->select('groups.subject_id as subject_id')
+            ->selectRaw('count(distinct group_members.user_id) as total')
             ->pluck('total', 'subject_id');
 
         $counts = [
