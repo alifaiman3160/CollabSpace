@@ -1,0 +1,12 @@
+# CollabSpace scheduled jobs. provision.sh installs this as /etc/cron.d/collabspace.
+# Times are server time; provision.sh sets the server to Asia/Kuala_Lumpur.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Laravel's scheduler, every minute. It runs collabspace:deadline-reminders daily at 07:00 (APP_TIMEZONE).
+# Runs as www-data, the same user as PHP-FPM, so any log or cache file it creates is one the website can write too,
+# and it holds none of azureuser's rights (sudo, SSH keys). The checks skip it until the code and .env exist.
+* * * * * www-data cd /var/www/collabspace && [ -f vendor/autoload.php ] && [ -f .env ] && php artisan schedule:run >> /dev/null 2>&1
+
+# Nightly backup of the database and storage/app/private, kept 14 days. The VM must be running at this time.
+30 2 * * * root /usr/local/sbin/collabspace-backup >> /var/log/collabspace-backup.log 2>&1

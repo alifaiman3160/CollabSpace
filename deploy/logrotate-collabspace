@@ -1,0 +1,24 @@
+# CollabSpace log rotation. provision.sh installs this as /etc/logrotate.d/collabspace.
+#
+# Matches LOG_STACK=single in deploy/env.production.example: Laravel writes storage/logs/laravel.log and this rotates it
+# daily, keeping 14 days. (If you switch to LOG_STACK=daily, Laravel rotates its own files: delete the first block.)
+
+/var/www/collabspace/storage/logs/*.log {
+    su www-data www-data
+    daily
+    rotate 14
+    dateext
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}
+
+/var/log/collabspace-backup.log {
+    weekly
+    rotate 8
+    missingok
+    notifempty
+    compress
+}

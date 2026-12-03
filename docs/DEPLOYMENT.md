@@ -1,5 +1,7 @@
 # Deploying CollabSpace
 
+> For the Azure VM actually used (Ubuntu 24.04, PHP 8.3, MySQL 8, scripts in `deploy/`), follow [DEPLOYMENT-AZURE.md](DEPLOYMENT-AZURE.md).
+
 This guide has not been run end to end. It was written from the repository. Check each "Expect" line and stop at the first one that does not match.
 
 Replace every `<PLACEHOLDER>` before you paste a command. Never write a real password or key into this file or any file in git.
