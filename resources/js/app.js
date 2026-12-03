@@ -164,3 +164,6 @@ import sidebar from './sidebar';
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('csSidebar', sidebar);
 });
+
+// Every <select> opens a CollabSpace menu instead of the browser's own list (see select-menu.js).
+import './select-menu';
