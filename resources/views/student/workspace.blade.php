@@ -61,7 +61,7 @@
                  and scrolls there, so it can never make the page taller than the left column. --}}
             <div class="grid gap-[18px] lg:grid-cols-3" data-workspace-panels>
 
-                <div class="flex flex-col gap-[18px] lg:col-span-2">
+                <div class="flex min-w-0 flex-col gap-[18px] lg:col-span-2">
 
                     <x-panel title="Group members" :count="$group->members->count()" class="cs-card-in" style="--i: 5">
                         <div class="flex flex-col gap-2" data-member-list>
@@ -70,7 +70,7 @@
                                     $score = (int) ($scores[$member->id] ?? 0);
                                     $isLow = $average > 0 && $score < $threshold;
                                 @endphp
-                                <article class="flex min-h-[3.75rem] items-center gap-3 rounded-card bg-surface-soft px-3.5 py-2.5" data-member-row>
+                                <article class="flex min-h-[3.75rem] items-center gap-3 rounded-card max-[639px]:flex-wrap bg-surface-soft px-3.5 py-2.5" data-member-row>
                                     <x-avatar :name="$member->name" size="md" />
 
                                     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -86,7 +86,7 @@
                                         </span>
                                     </div>
 
-                                    <div class="flex shrink-0 items-center gap-2">
+                                    <div class="flex shrink-0 items-center gap-2 max-[639px]:ml-auto">
                                         @if ($isLow)
                                             <x-badge tone="danger" title="Below half the group average">Low activity</x-badge>
                                         @endif
@@ -108,7 +108,7 @@
                     <x-panel title="Open tasks" :count="$openTotal" class="cs-card-in" style="--i: 6">
                         @forelse ($openTasks as $task)
                             <div class="motion-colors flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-surface-line/60 px-1.5 py-3 first:border-t-0 hover:bg-surface-soft" data-open-task>
-                                <div class="flex min-w-[10rem] flex-1 flex-col">
+                                <div class="flex min-w-[min(10rem,100%)] flex-1 flex-col">
                                     <span class="truncate text-nav font-bold">{{ $task->title }}</span>
                                     <span class="text-label text-ink-400">{{ $task->status === 'inprogress' ? 'In progress' : 'To do' }}</span>
                                 </div>

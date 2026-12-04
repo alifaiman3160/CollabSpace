@@ -174,7 +174,7 @@ class GroupsTableTest extends TestCase
         $html = $this->page();
 
         $this->assertStringNotContainsString('<table', $html);
-        $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]', $html);
+        $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))]', $html);
         $this->assertStringContainsString('data-group-card-block', $html);
     }
 

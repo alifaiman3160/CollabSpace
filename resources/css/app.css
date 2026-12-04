@@ -1563,3 +1563,55 @@ html {
         transition: none;
     }
 }
+
+/*
+ * Phones (below 640px). Every rule here is inside this one query, so wider screens are untouched.
+ */
+@media (max-width: 639px) {
+    /*
+     * iOS Safari zooms the page into any field whose text is under 16px, and leaves it zoomed. Unlayered, so it
+     * outranks the text-* utilities on the fields themselves; heights are fixed by those utilities and do not move.
+     */
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    /*
+     * The sidebar is always the slim rail on a phone. The server paints it wide until the script decides (data-auto),
+     * and someone may have chosen "expanded" on this device before; either way it stays 76px here, with the rail's
+     * own look, so the page never loses 222px of a 375px screen. The toggle is hidden in the rail, so it cannot be
+     * widened; it stays visible only in the not-yet-collapsed state, so that one tap puts the script in step.
+     */
+    .cs-sidebar,
+    .cs-sidebar:not([data-collapsed]) { width: var(--sidebar-w-collapsed); }
+    .cs-sidebar[data-collapsed] .cs-toggle { display: none; }
+    .cs-sidebar:not([data-collapsed]) .cs-label { opacity: 0; pointer-events: none; }
+    .cs-sidebar:not([data-collapsed]) .cs-brand { padding-left: 8px; padding-right: 0; }
+    .cs-sidebar:not([data-collapsed]) .cs-brand .cs-label { display: none; }
+    .cs-sidebar:not([data-collapsed]) .cs-role { display: flex; justify-content: center; padding-left: 0; padding-right: 0; margin-bottom: 18px; }
+    .cs-sidebar:not([data-collapsed]) .cs-role-chip { display: none; }
+    .cs-sidebar:not([data-collapsed]) .cs-role-dot { display: inline-flex; }
+    .cs-sidebar:not([data-collapsed]) .cs-navlink { border-radius: 16px; padding-right: 14px; }
+    .cs-sidebar:not([data-collapsed]) .cs-chev { display: none; }
+    .cs-sidebar:not([data-collapsed]) .cs-subnav { display: none; }
+    .cs-sidebar:not([data-collapsed]) .cs-nav-badge { position: absolute; top: 3px; left: 26px; display: block; pointer-events: none; }
+    .cs-sidebar:not([data-collapsed]) .cs-nav-badge span { height: 15px; min-width: 15px; padding: 0 4px; font-size: 9.5px; line-height: 15px; box-shadow: 0 0 0 2px #c3cff9; }
+    .cs-sidebar:not([data-collapsed]) .cs-user { flex-direction: column; gap: 10px; padding: 10px 0; }
+    .cs-sidebar:not([data-collapsed]) .cs-user-text { display: none; }
+
+    /*
+     * Admin user list: each account becomes a small stacked block. The name and email take the first line; the status
+     * and the row actions (Edit, and the "More" menu with Reset password and Deactivate) share the second. Role,
+     * matric number and the added date wait for a wider screen.
+     */
+    .cs-user-table .data-table { display: block; min-width: 0 !important; }
+    .cs-user-table .data-table thead { display: none; }
+    .cs-user-table .data-table tbody { display: block; }
+    .cs-user-table .data-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding: 6px 0; }
+    .cs-user-table .data-table :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(5)) { display: none; }
+    .cs-user-table .data-table td:first-child { flex-basis: 100%; min-width: 0; padding-bottom: 4px; }
+    .cs-user-table .data-table td:nth-child(4) { flex: 1 1 auto; min-width: 0; padding-top: 0; }
+    .cs-user-table .data-table td:last-child { padding-top: 0; }
+}

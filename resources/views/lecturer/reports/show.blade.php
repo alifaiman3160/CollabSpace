@@ -38,7 +38,7 @@
                     <h2 class="text-h2 font-extrabold tracking-title">Contribution report</h2>
                 </div>
 
-                <div class="flex shrink-0 items-center gap-2.5">
+                <div class="flex shrink-0 items-center gap-2.5 max-[639px]:shrink max-[639px]:flex-wrap">
                     <span class="flex h-10 items-center gap-2 rounded-pill bg-surface px-4 text-meta font-bold text-ink-600">
                         <x-icon name="calendar" size="15" />
                         {{ $report['generatedAt']->format('j M Y, g:ia') }}

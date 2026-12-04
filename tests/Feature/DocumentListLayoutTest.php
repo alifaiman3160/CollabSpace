@@ -88,7 +88,7 @@ class DocumentListLayoutTest extends TestCase
             $x = $this->xpath($html);
 
             $grid = $x->query('//*[@data-document-grid]')->item(0);
-            $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(18.75rem,1fr))]', $grid->getAttribute('class'), $who);
+            $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(min(18.75rem,100%),1fr))]', $grid->getAttribute('class'), $who);
             $this->assertContains('grid', explode(' ', $grid->getAttribute('class')));
 
             $this->assertSame(3, $x->query('//*[@data-document-grid]/article[@data-doc]')->length, "{$who}: three cards, each a direct child of the grid");
@@ -125,7 +125,7 @@ class DocumentListLayoutTest extends TestCase
             $source = file_get_contents(resource_path("views/{$view}.blade.php"));
 
             $this->assertStringContainsString('<x-document-list', $source, $view);
-            $this->assertStringNotContainsString('grid-cols-[repeat(auto-fill,minmax(18.75rem,1fr))]', $source, "{$view} has no copy of the grid classes");
+            $this->assertStringNotContainsString('grid-cols-[repeat(auto-fill,minmax(min(18.75rem,100%),1fr))]', $source, "{$view} has no copy of the grid classes");
         }
     }
 
@@ -149,7 +149,7 @@ class DocumentListLayoutTest extends TestCase
 
         $this->assertSame(1, $x->query('//*[@data-read-only-note]')->length);
         $this->assertSame(1, $x->query('//*[@data-deleted-documents-section]//*[@data-deleted-grid]')->length);
-        $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(18.75rem,1fr))]', $x->query('//*[@data-deleted-grid]')->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(min(18.75rem,100%),1fr))]', $x->query('//*[@data-deleted-grid]')->item(0)->getAttribute('class'));
         $this->assertSame('Monitor progress', $this->currentNav($html));
         $this->assertStringContainsString('aria-label="Breadcrumb"', $html);
     }

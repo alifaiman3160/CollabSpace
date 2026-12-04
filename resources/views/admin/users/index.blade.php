@@ -13,7 +13,7 @@
 
         {{-- Search + role filter --}}
         <form method="GET" action="{{ route('admin.users') }}" class="flex flex-wrap items-center gap-3">
-            <label class="flex h-11 min-w-[260px] flex-1 items-center gap-2.5 rounded-pill bg-surface-muted px-[18px]">
+            <label class="flex h-11 min-w-[min(260px,100%)] flex-1 max-[639px]:w-full max-[639px]:basis-full items-center gap-2.5 rounded-pill bg-surface-muted px-[18px]">
                 <x-icon name="search" size="17" class="text-ink-300" />
                 <input type="search"
                        name="search"
@@ -24,7 +24,7 @@
 
             {{-- Enrolled in one subject (the lecturer is shown so two "BCS3323" can be told apart). --}}
             <select name="subject" aria-label="Filter by subject" x-on:change="$el.form.requestSubmit()"
-                    class="h-11 max-w-[260px] rounded-pill border-none bg-surface-muted px-4 text-meta font-bold text-ink-600 focus:ring-0">
+                    class="h-11 max-w-[260px] rounded-pill max-[639px]:w-full max-[639px]:max-w-full border-none bg-surface-muted px-4 text-meta font-bold text-ink-600 focus:ring-0">
                 <option value="">All subjects</option>
                 @foreach ($subjects as $choice)
                     <option value="{{ $choice->id }}" @selected($subjectId === $choice->id)>{{ $choice->code }} - {{ $choice->name }} ({{ $choice->lecturer?->name }})</option>
@@ -32,7 +32,7 @@
             </select>
 
             {{-- Role filter, styled as the design's segmented control --}}
-            <div class="flex shrink-0 rounded-pill bg-surface-muted p-[3px]">
+            <div class="flex shrink-0 rounded-pill bg-surface-muted p-[3px] max-[639px]:max-w-full max-[639px]:shrink max-[639px]:overflow-x-auto">
                 @foreach ([null => 'All', 'admin' => 'Admins', 'lecturer' => 'Lecturers', 'student' => 'Students'] as $value => $label)
                     <button type="submit"
                             name="role"
@@ -49,7 +49,7 @@
             @endif
         </form>
 
-        <x-data-table :headings="['Name', 'Role', 'Matric no.', 'Status', 'Added', '']"
+        <x-data-table class="cs-user-table" :headings="['Name', 'Role', 'Matric no.', 'Status', 'Added', '']"
                       				:empty="$search !== '' || $role || $subjectId
                           ? 'No accounts match that search.'
                           : 'No accounts have been created yet.'">

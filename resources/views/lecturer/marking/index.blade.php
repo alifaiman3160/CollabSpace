@@ -19,7 +19,7 @@
             <section class="flex flex-col gap-3">
                 <h2 class="text-h3 font-extrabold tracking-title">Rubrics</h2>
 
-                <div class="grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-[18px]" data-rubric-grid>
+                <div class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-[18px]" data-rubric-grid>
                     @foreach ($subjects as $i => $subject)
                         @php
                             $rubric = $rubrics->get($subject->id);
@@ -66,7 +66,7 @@
                     <x-empty-state class="!border-solid !border-surface-line" icon="folder" title="No groups yet"
                                    body="Create groups for a subject, then mark them here." />
                 @else
-                    <div class="grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-[18px]" data-group-grid>
+                    <div class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-[18px]" data-group-grid>
                         @php $n = 0; @endphp
                         @foreach ($subjects as $subject)
                             @php

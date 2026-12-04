@@ -174,7 +174,7 @@
                                                 <img src="{{ $inline }}"
                                                      alt="{{ $message->file_name }}"
                                                      loading="lazy"
-                                                     class="max-h-64 w-auto max-w-[320px] rounded-[14px] object-cover transition-opacity group-hover/img:opacity-90">
+                                                     class="max-h-64 w-auto max-w-[min(320px,100%)] rounded-[14px] object-cover transition-opacity group-hover/img:opacity-90">
                                                 <span class="sr-only">Open {{ $message->file_name }} full size</span>
                                             </button>
                                         @else
@@ -292,7 +292,7 @@
                      x-transition:enter="transition ease-motion duration-motion-slow"
                      x-transition:enter-start="opacity-0 scale-[.96]"
                      x-transition:enter-end="opacity-100 scale-100"
-                     class="absolute bottom-full left-0 z-30 mb-2 w-[268px] rounded-panel border border-surface-line bg-surface p-3 shadow-card"
+                     class="absolute bottom-full left-0 z-30 mb-2 w-[268px] max-w-[calc(100vw-2rem)] rounded-panel border border-surface-line bg-surface p-3 shadow-card"
                      role="dialog"
                      aria-label="Emoji picker">
                     @foreach ($emoji as $row)

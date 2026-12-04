@@ -12,7 +12,7 @@
                 <p class="text-body leading-[1.55] text-ink-400">No subjects assigned yet. The administrator assigns subjects to lecturers.</p>
             </div>
         @else
-            <section class="grid grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] gap-[18px]" aria-label="Subjects" data-subject-grid>
+            <section class="grid grid-cols-[repeat(auto-fill,minmax(min(24rem,100%),1fr))] gap-[18px]" aria-label="Subjects" data-subject-grid>
                 @foreach ($subjects as $i => $subject)
                     @php
                         // The project deadline, with the same flag the table gave it: overdue, or due within a week.

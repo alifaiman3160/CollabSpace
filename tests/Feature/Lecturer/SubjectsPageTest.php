@@ -73,7 +73,7 @@ class SubjectsPageTest extends TestCase
 
         $this->assertStringNotContainsString('New subject', $html);
         $this->assertStringNotContainsString('Add a course you teach', $html);
-        $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(24rem,1fr))]', $html);
+        $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(min(24rem,100%),1fr))]', $html);
     }
 
     public function test_the_page_has_the_same_permission_as_before(): void

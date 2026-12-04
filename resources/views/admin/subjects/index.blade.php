@@ -43,7 +43,7 @@
                                cta="New subject" :href="route('admin.subjects.create')" />
             @endif
         @else
-            <section class="grid grid-cols-[repeat(auto-fill,minmax(22rem,1fr))] gap-[18px]" aria-label="Subjects" data-subject-grid>
+            <section class="grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-[18px]" aria-label="Subjects" data-subject-grid>
                 @foreach ($subjects as $i => $subject)
                     @php
                         $deleteBody = "Deleting {$subject->code} removes the subject, its sections and its announcements. This cannot be undone.";

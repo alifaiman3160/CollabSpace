@@ -115,7 +115,7 @@
                     @endif
                 </x-empty-state>
             @else
-                <section class="grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-[18px]" aria-label="Groups" data-group-grid>
+                <section class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-[18px]" aria-label="Groups" data-group-grid>
                     @foreach ($groups as $i => $group)
                         @php
                             // Built here, then passed through Js::from below. Blade compiles

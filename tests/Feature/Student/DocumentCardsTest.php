@@ -289,7 +289,7 @@ class DocumentCardsTest extends TestCase
 
         $html = $this->page();
 
-        $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(18.75rem,1fr))]', $html);
+        $this->assertStringContainsString('grid-cols-[repeat(auto-fill,minmax(min(18.75rem,100%),1fr))]', $html);
         $this->assertStringNotContainsString('auto-fit', $html);
 
         $css = file_get_contents(resource_path('css/app.css'));

@@ -186,11 +186,11 @@
     {{-- Columns --}}
     {{-- Each column is as tall as what is left of the screen and scrolls inside itself, so a long Done
          column never stretches the page. --}}
-    <div class="flex gap-4 overflow-x-auto pb-2" style="--board-h: max(26rem, calc(100dvh - 31rem))" data-columns>
+    <div class="flex gap-4 overflow-x-auto pb-2 max-[639px]:snap-x max-[639px]:snap-mandatory" style="--board-h: max(26rem, calc(100dvh - 31rem))" data-columns>
         @foreach ($columns as $status => $tasks)
             @php($m = $meta[$status])
             <section
-                class="relative flex h-[var(--board-h)] min-w-[290px] flex-1 flex-col gap-3 overflow-hidden rounded-panel border p-4 pt-5 transition-colors
+                class="relative flex h-[var(--board-h)] min-w-[min(290px,calc(100%-2rem))] flex-1 flex-col max-[639px]:snap-start gap-3 overflow-hidden rounded-panel border p-4 pt-5 transition-colors
                        {{ $m['well'] }}"
                 data-column="{{ $status }}"
                 :class="over === '{{ $status }}' ? 'border-ink/40' : 'border-surface-line'"
@@ -237,7 +237,7 @@
                         <div class="flex items-center gap-2">
                             <label class="sr-only" for="status-{{ $task->id }}">Status for {{ $task->title }}</label>
                             <select id="status-{{ $task->id }}"
-                                    class="h-9 flex-1 rounded-pill border-none bg-surface-muted px-3 text-meta font-bold text-ink focus:outline-none focus:ring-2 focus:ring-ink/20"
+                                    class="h-9 flex-1 rounded-pill border-none bg-surface-muted px-3 text-meta max-[639px]:min-w-0 font-bold text-ink focus:outline-none focus:ring-2 focus:ring-ink/20"
                                     wire:change="moveTask({{ $task->id }}, $event.target.value)">
                                 @foreach ($meta as $value => $option)
                                     <option value="{{ $value }}" @selected($task->status === $value)>{{ $option['title'] }}</option>
@@ -333,7 +333,7 @@
                                     Status for {{ $task->title }}
                                 </label>
                                 <select id="status-{{ $task->id }}"
-                                        class="h-9 flex-1 rounded-pill border-none bg-surface-muted px-3 text-meta font-bold text-ink focus:outline-none focus:ring-2 focus:ring-ink/20"
+                                        class="h-9 flex-1 rounded-pill border-none bg-surface-muted px-3 text-meta max-[639px]:min-w-0 font-bold text-ink focus:outline-none focus:ring-2 focus:ring-ink/20"
                                         wire:change="moveTask({{ $task->id }}, $event.target.value)">
                                     @foreach ($meta as $value => $option)
                                         <option value="{{ $value }}" @selected($task->status === $value)>

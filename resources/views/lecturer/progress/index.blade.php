@@ -51,7 +51,7 @@
 
                 <p class="-mt-2 text-meta font-medium text-ink-400" data-order-note>Groups that need attention come first.</p>
 
-                <section class="grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-[18px]" aria-label="Groups" data-group-grid>
+                <section class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-[18px]" aria-label="Groups" data-group-grid>
                     @foreach ($groups as $group)
                         <x-group-card :group="$group" :i="$n++" :href="route('lecturer.progress.show', $group)"
                                       data-pg data-subject="{{ $group->subject_id }}" data-overdue="{{ $group->tasks_overdue }}"

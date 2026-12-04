@@ -52,7 +52,7 @@
                         @endif
                     </h2>
 
-                    <div class="grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-[18px]" data-report-grid>
+                    <div class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-[18px]" data-report-grid>
                         @foreach ($section as $group)
                             @php
                                 $summary = $summaries[$group->id];

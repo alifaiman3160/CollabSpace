@@ -132,8 +132,8 @@
     <div data-page-content class="cs-page-content min-w-0 flex-1 bg-surface-soft {{ $fit ? 'min-[900px]:flex min-[900px]:min-h-0 min-[900px]:flex-col' : '' }}">
         {{-- Which section of the sidebar holds this page, drawn from the request. The sidebar is kept across wire:navigate, so its script reads this again on every visit (sidebar.js, followPage). --}}
         <span hidden data-nav-current="{{ $sidebar['current'] ?? '' }}"></span>
-        <header class="flex flex-wrap items-center gap-4 px-7 pb-[18px] pt-6 {{ $fit ? 'shrink-0' : '' }}">
-            <div class="min-w-0 flex-1">
+        <header class="flex flex-wrap items-center gap-4 px-4 pb-[18px] sm:px-7 pt-6 {{ $fit ? 'shrink-0' : '' }}">
+            <div class="min-w-0 flex-1 max-[639px]:basis-full">
                 @if($heading)
                     @isset($breadcrumb)
                         {{ $breadcrumb }}
@@ -162,13 +162,13 @@
                  Manage users and Students, carry their own field that filters
                  the list they show. --}}
             @isset($actions)
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 max-[639px]:flex-wrap">
                     {{ $actions }}
                 </div>
             @endisset
         </header>
 
-        <main class="px-7 {{ $fit ? 'flex flex-col pb-5 min-[900px]:min-h-0 min-[900px]:flex-1' : 'pb-12' }}">
+        <main class="px-4 sm:px-7 {{ $fit ? 'flex flex-col pb-5 min-[900px]:min-h-0 min-[900px]:flex-1' : 'pb-12' }}">
             {{ $slot }}
         </main>
     </div>
