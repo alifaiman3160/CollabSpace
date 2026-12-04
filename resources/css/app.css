@@ -1579,27 +1579,35 @@ html {
     }
 
     /*
-     * The sidebar is always the slim rail on a phone. The server paints it wide until the script decides (data-auto),
-     * and someone may have chosen "expanded" on this device before; either way it stays 76px here, with the rail's
-     * own look, so the page never loses 222px of a 375px screen. The toggle is hidden in the rail, so it cannot be
-     * widened; it stays visible only in the not-yet-collapsed state, so that one tap puts the script in step.
+     * The sidebar on a phone. Collapsed, it is the slim rail, in the page flow as on a desktop. Before the script has
+     * decided (data-auto), the server paints it wide; here it is held at the rail width with the rail look, so a phone
+     * never sees a 222px flash. Opened with the toggle, it is full width again but floats over the page instead of
+     * pushing it, and the page keeps a rail-wide margin, so the content never loses 222px of a 375px screen and never
+     * scrolls sideways. The toggle closes it again.
      */
-    .cs-sidebar,
-    .cs-sidebar:not([data-collapsed]) { width: var(--sidebar-w-collapsed); }
-    .cs-sidebar[data-collapsed] .cs-toggle { display: none; }
-    .cs-sidebar:not([data-collapsed]) .cs-label { opacity: 0; pointer-events: none; }
-    .cs-sidebar:not([data-collapsed]) .cs-brand { padding-left: 8px; padding-right: 0; }
-    .cs-sidebar:not([data-collapsed]) .cs-brand .cs-label { display: none; }
-    .cs-sidebar:not([data-collapsed]) .cs-role { display: flex; justify-content: center; padding-left: 0; padding-right: 0; margin-bottom: 18px; }
-    .cs-sidebar:not([data-collapsed]) .cs-role-chip { display: none; }
-    .cs-sidebar:not([data-collapsed]) .cs-role-dot { display: inline-flex; }
-    .cs-sidebar:not([data-collapsed]) .cs-navlink { border-radius: 16px; padding-right: 14px; }
-    .cs-sidebar:not([data-collapsed]) .cs-chev { display: none; }
-    .cs-sidebar:not([data-collapsed]) .cs-subnav { display: none; }
-    .cs-sidebar:not([data-collapsed]) .cs-nav-badge { position: absolute; top: 3px; left: 26px; display: block; pointer-events: none; }
-    .cs-sidebar:not([data-collapsed]) .cs-nav-badge span { height: 15px; min-width: 15px; padding: 0 4px; font-size: 9.5px; line-height: 15px; box-shadow: 0 0 0 2px #c3cff9; }
-    .cs-sidebar:not([data-collapsed]) .cs-user { flex-direction: column; gap: 10px; padding: 10px 0; }
-    .cs-sidebar:not([data-collapsed]) .cs-user-text { display: none; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) { width: var(--sidebar-w-collapsed); }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-label { opacity: 0; pointer-events: none; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-brand { padding-left: 8px; padding-right: 0; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-brand .cs-label { display: none; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-role { display: flex; justify-content: center; padding-left: 0; padding-right: 0; margin-bottom: 18px; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-role-chip { display: none; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-role-dot { display: inline-flex; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-navlink { border-radius: 16px; padding-right: 14px; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-chev { display: none; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-subnav { display: none; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-nav-badge { position: absolute; top: 3px; left: 26px; display: block; pointer-events: none; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-nav-badge span { height: 15px; min-width: 15px; padding: 0 4px; font-size: 9.5px; line-height: 15px; box-shadow: 0 0 0 2px #c3cff9; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-user { flex-direction: column; gap: 10px; padding: 10px 0; }
+    .cs-sidebar[data-auto]:not([data-collapsed]) .cs-user-text { display: none; }
+
+    .cs-sidebar:not([data-collapsed]):not([data-auto]) {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 40;
+        box-shadow: 0 12px 40px rgba(17, 17, 20, 0.28);
+    }
+    .cs-sidebar:not([data-collapsed]):not([data-auto]) ~ .cs-page-content { margin-left: var(--sidebar-w-collapsed); }
 
     /*
      * Admin user list: each account becomes a small stacked block. The name and email take the first line; the status
