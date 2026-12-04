@@ -8,8 +8,10 @@ use App\Models\GroupMember;
 use App\Models\Subject;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\OtherSessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -74,12 +76,21 @@ class AccountController extends Controller
     {
         $user = $request->user();
 
+        // The address is how a password reset reaches the account, so changing it needs the password: a session left
+        // open on a lab computer must not be enough to redirect the reset link and take the account. A name change
+        // alone does not ask for it. (Its own field name, so an error here does not also show under "Change password".)
+        $emailChanges = $request->input('email') !== $user->email;
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'email_current_password' => $emailChanges ? ['required', 'string', 'current_password'] : ['nullable'],
+        ], [
+            'email_current_password.required' => 'Enter your current password to change your email address.',
+            'email_current_password.current_password' => 'That is not your current password.',
         ]);
 
-        $user->fill($validated);
+        $user->fill(Arr::only($validated, ['name', 'email']));
 
         // Changing the address invalidates the previous verification.
         if ($user->isDirty('email')) {
@@ -106,6 +117,9 @@ class AccountController extends Controller
             'must_change_password' => false,
         ])->save();
 
-        return back()->with('status', 'Your password has been changed.');
+        // Signs out every other device; this one stays signed in.
+        OtherSessions::end($request->user());
+
+        return back()->with('status', 'Your password has been changed. You have been signed out on other devices.');
     }
 }

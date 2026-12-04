@@ -24,6 +24,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // title="…" is sent as data-tooltip="…", so the browser's own tooltip never shows (the app draws its own).
         $middleware->appendToGroup('web', \App\Http\Middleware\UpgradeTitleAttributes::class);
 
+        // Every session keeps a hash of the password; once the password changes (own change, an administrator's
+        // reset, the emailed link), any other session is signed out on its next request. The session that made the
+        // change is kept: the new hash is stored in it as the request ends. See App\Support\OtherSessions.
+        $middleware->appendToGroup('web', \Illuminate\Session\Middleware\AuthenticateSession::class);
+
         // The sidebar's two preferences are written by the page script, so they are plain (not encrypted) cookies.
         $middleware->encryptCookies(except: [\App\Support\SidebarState::COLLAPSE_COOKIE, \App\Support\SidebarState::OPEN_COOKIE]);
 

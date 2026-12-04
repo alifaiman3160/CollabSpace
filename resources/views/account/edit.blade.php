@@ -61,13 +61,28 @@
                     <x-input-error :messages="$errors->get('name')" />
                 </div>
 
-                <div class="flex flex-col gap-2">
-                    <x-input-label for="email" value="Email address" />
-                    <x-text-input id="email" name="email" type="email" required :value="old('email', $user->email)" />
-                    <x-input-error :messages="$errors->get('email')" />
-                    <p class="text-label text-ink-400">
-                        You sign in with this address. Changing it means verifying the new one.
-                    </p>
+                <div class="flex flex-col gap-5"
+                     x-data="{ email: @js(old('email', $user->email)), original: @js($user->email) }">
+                    <div class="flex flex-col gap-2">
+                        <x-input-label for="email" value="Email address" />
+                        <x-text-input id="email" name="email" type="email" required :value="old('email', $user->email)"
+                                      x-on:input="email = $event.target.value" />
+                        <x-input-error :messages="$errors->get('email')" />
+                        <p class="text-label text-ink-400">
+                            You sign in with this address. Changing it means verifying the new one.
+                        </p>
+                    </div>
+
+                    {{-- Asked only when the address changes (AccountController::update checks it either way). --}}
+                    <div class="flex flex-col gap-2" data-email-password
+                         x-show="email.trim() !== original" @unless ($errors->has('email_current_password')) x-cloak @endunless>
+                        <x-input-label for="email_current_password" value="Current password" />
+                        <x-text-input id="email_current_password" name="email_current_password" type="password" autocomplete="current-password" />
+                        <x-input-error :messages="$errors->get('email_current_password')" />
+                        <p class="text-label text-ink-400">
+                            Needed to change your email address, because password reset links are sent to it.
+                        </p>
+                    </div>
                 </div>
 
                 {{-- Set by the administrator, so it can be read here and not changed. --}}

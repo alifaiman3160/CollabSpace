@@ -10,6 +10,7 @@ use App\Mail\TemporaryPasswordIssued;
 use App\Models\Subject;
 use App\Models\User;
 use App\Support\Notifier;
+use App\Support\OtherSessions;
 use App\Support\Sections\EnrolmentException;
 use App\Support\Sections\Enrolments;
 use App\Support\TemporaryPassword;
@@ -171,6 +172,10 @@ class UserController extends Controller
             'password' => $temporary,
             'must_change_password' => true,
         ])->save();
+
+        // A reset is often because the account is in the wrong hands: every session it has is signed out, page and
+        // Livewire alike, and no "Remember me" cookie brings it back. (The administrator's own session is not theirs.)
+        OtherSessions::end($user);
 
         // This used to go nowhere: the old password stopped working and the new
         // one existed only on the administrator's screen, so navigating away

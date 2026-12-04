@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Support\Notifier;
+use App\Support\OtherSessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -38,6 +39,9 @@ class ForcePasswordChangeController extends Controller
             'password' => $validated['password'],
             'must_change_password' => false,
         ])->save();
+
+        // Anything still signed in with the temporary password is signed out; this session stays.
+        OtherSessions::end($user);
 
         // The handover is complete: the administrator who created this account
         // handed over a temporary password out of band and has had no way of

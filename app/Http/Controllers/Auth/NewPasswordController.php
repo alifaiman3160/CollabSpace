@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\OtherSessions;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,6 +64,9 @@ class NewPasswordController extends Controller
                     // screen and told to pick a password again.
                     'must_change_password' => false,
                 ])->save();
+
+                // Whoever else was signed in (perhaps whoever made the reset necessary) is signed out everywhere.
+                OtherSessions::end($user);
 
                 event(new PasswordReset($user));
             }

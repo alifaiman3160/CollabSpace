@@ -21,6 +21,12 @@ class PasswordResetLinkController extends Controller
     }
 
     /**
+     * What everyone is told after asking for a link, whether the address has an account, a deactivated account or
+     * none: the same words, so the form cannot be used to find out which addresses exist.
+     */
+    public const SENT = 'If that address belongs to a CollabSpace account, a reset link is on its way. Check your inbox and spam folder.';
+
+    /**
      * Handle an incoming password reset link request.
      *
      * @throws ValidationException
@@ -31,32 +37,18 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        // A deactivated account must not be able to let itself back in through
-        // the side door. Password::sendResetLink() knows nothing about
-        // is_active — it finds the user, issues a token and emails it — so
-        // without this check, deactivation would stop somebody signing in while
-        // still handing them a working way to change the password and try
-        // again. Checked here rather than in the mail, because the token would
-        // already exist by then and remain usable.
+        // A deactivated account must not be able to let itself back in through the side door: no token is issued and
+        // nothing is sent. It is told the same as everyone else, because a different answer would say the address has
+        // an account. (NewPasswordController checks again when a link is used.)
         if ($this->isDeactivated($request->string('email')->value())) {
-            return back()
-                ->withInput($request->only('email'))
-                ->withErrors(['email' => 'This account has been deactivated. Ask your administrator to reactivate it.']);
+            return back()->with('status', self::SENT);
         }
 
-        // We will send the password reset link to this user. Once we have attempted
-        // to send the link, we will examine the response then see the message we
-        // need to show to the user. Finally, we'll send out a proper response.
-        //
-        // Wrapped, because Password::sendResetLink() lets a transport failure
-        // through: a wrong SMTP password turns "I forgot mine" into a 500 page,
-        // which tells the person nothing and tells whoever runs the system even
-        // less. Reported rather than swallowed — claiming the link was sent
-        // when it was not is the one answer that would waste their time.
+        // Wrapped, because Password::sendResetLink() lets a transport failure through: a wrong SMTP password would
+        // otherwise be a 500 page. This one answer does differ, and only while the mail settings are broken: claiming
+        // a link was sent when it was not would waste the person's time, and it is reported for whoever runs the system.
         try {
-            $status = Password::sendResetLink(
-                $request->only('email')
-            );
+            Password::sendResetLink($request->only('email'));
         } catch (\Throwable $e) {
             report($e);
 
@@ -65,19 +57,13 @@ class PasswordResetLinkController extends Controller
                 ->withErrors(['email' => 'The reset link could not be sent. Please tell your administrator, and try again shortly.']);
         }
 
-        return $status == Password::RESET_LINK_SENT
-                    ? back()->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+        // Sent, no such account, or a link asked for again within the minute (the broker's own throttle): all alike.
+        return back()->with('status', self::SENT);
     }
 
     /**
-     * Whether this address belongs to an account that has been switched off.
-     *
-     * An address with no account at all is not deactivated — it falls through
-     * to Password::sendResetLink(), which answers for it the same way it always
-     * has. Saying "deactivated" here for an unknown address would tell an
-     * outsider which addresses exist.
+     * Whether this address belongs to an account that has been switched off. Such an account is sent nothing, but
+     * is answered with the same words as any other address (see SENT).
      */
     protected function isDeactivated(string $email): bool
     {

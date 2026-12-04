@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Mail\PasswordResetLink;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 /**
@@ -142,8 +142,10 @@ class PasswordResetTest extends TestCase
     {
         Mail::fake();
 
+        // Nothing is sent, but the answer is the one a real address gets, so the form cannot reveal which exist.
         $this->post('/forgot-password', ['email' => 'nobody@collabspace.test'])
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', PasswordResetLinkController::SENT);
 
         Mail::assertNothingSent();
     }
@@ -258,14 +260,13 @@ class PasswordResetTest extends TestCase
         $this->from(route('password.request'))
             ->post('/forgot-password', ['email' => $user->email])
             ->assertRedirect(route('password.request'))
-            ->assertSessionHasErrors('email');
+            // No token, no mail. The answer is the same as for any address: a
+            // "deactivated" message would tell an outsider the address has an account.
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', PasswordResetLinkController::SENT);
 
         Mail::assertNothingSent();
-
-        $this->assertSame(
-            'This account has been deactivated. Ask your administrator to reactivate it.',
-            session('errors')->first('email'),
-        );
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
     }
 
     public function test_a_token_issued_before_deactivation_stops_working(): void
@@ -297,7 +298,8 @@ class PasswordResetTest extends TestCase
 
         $user = User::factory()->deactivated()->create();
 
-        $this->post('/forgot-password', ['email' => $user->email])->assertSessionHasErrors('email');
+        $this->post('/forgot-password', ['email' => $user->email])->assertSessionHasNoErrors();
+        Mail::assertNothingSent();
 
         $user->forceFill(['is_active' => true])->save();
 
@@ -310,12 +312,9 @@ class PasswordResetTest extends TestCase
     {
         // The deactivation message must not become a way to find out which
         // addresses have accounts.
+        // Nor may any other answer: an unknown address gets exactly what a deactivated and an active one get.
         $this->post('/forgot-password', ['email' => 'nobody@collabspace.test'])
-            ->assertSessionHasErrors('email');
-
-        $this->assertSame(
-            __(Password::INVALID_USER),
-            session('errors')->first('email'),
-        );
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', PasswordResetLinkController::SENT);
     }
 }

@@ -91,8 +91,9 @@ class AccountAndScreensTest extends TestCase
     public function test_changing_the_email_clears_verification(): void
     {
         $this->actingAs($this->student)->patch(route('account.update'), [
-            'name' => $this->student->name, 'email' => 'new.address@student.collabspace.test',
-        ]);
+            // A new address needs the current password (AccountControllerSecurityTest covers the refusal).
+            'name' => $this->student->name, 'email' => 'new.address@student.collabspace.test', 'email_current_password' => 'password',
+        ])->assertSessionHasNoErrors();
 
         $this->assertNull($this->student->fresh()->email_verified_at);
     }
