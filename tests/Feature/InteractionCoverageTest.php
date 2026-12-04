@@ -46,8 +46,9 @@ class InteractionCoverageTest extends TestCase
         foreach (glob(resource_path('views/{,*/,*/*/}*.blade.php'), GLOB_BRACE) as $file) {
             $path = str_replace(DIRECTORY_SEPARATOR, '/', $file);
 
-            if (str_contains($path, 'vendor/mail') || str_contains($path, 'components/rich-text')) {
-                continue; // email markup, and the document editor's own tables
+            if (str_contains($path, 'vendor/mail') || str_contains($path, 'views/emails/') || str_contains($path, 'components/email/')
+                || str_contains($path, 'components/rich-text')) {
+                continue; // email markup (mail clients need layout tables), and the document editor's own tables
             }
 
             preg_match_all('/<table\b[^>]*>/', file_get_contents($file), $m);

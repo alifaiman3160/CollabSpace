@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\User;
+use App\Support\MailUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -43,12 +44,13 @@ class TemporaryPasswordIssued extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.temporary-password',
+            view: 'emails.temporary-password',
+            text: 'emails.text.temporary-password',
             with: [
                 'user' => $this->user,
                 'temporaryPassword' => $this->temporaryPassword,
                 'issuedBy' => $this->issuedBy,
-                'loginUrl' => route('login'),
+                'loginUrl' => MailUrl::route('login'),
             ],
         );
     }

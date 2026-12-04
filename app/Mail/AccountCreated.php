@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\User;
+use App\Support\MailUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -42,12 +43,13 @@ class AccountCreated extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.account-created',
+            view: 'emails.account-created',
+            text: 'emails.text.account-created',
             with: [
                 'user' => $this->user,
                 'temporaryPassword' => $this->temporaryPassword,
                 'createdBy' => $this->createdBy,
-                'loginUrl' => route('login'),
+                'loginUrl' => MailUrl::route('login'),
                 'roleLabel' => match ($this->user->role) {
                     'admin' => 'Administrator',
                     'lecturer' => 'Lecturer',

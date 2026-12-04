@@ -35,6 +35,8 @@ class TableConsistencyTest extends TestCase
 
             if (! str_ends_with($path, '.blade.php')
                 || str_contains($path, 'vendor/mail')                  // email markup
+                || str_contains($path, 'views/emails/')                // email markup: mail clients need layout tables
+                || str_contains($path, 'components/email/')            // the email layout and its parts
                 || str_ends_with($path, 'components/data-table.blade.php')   // the component itself
                 || str_ends_with($path, 'components/rich-text.blade.php')) { // tables inside a document
                 continue;

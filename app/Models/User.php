@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Mail\PasswordResetLink;
+use App\Support\MailUrl;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -76,7 +77,8 @@ class User extends Authenticatable
     {
         Mail::to($this->email)->send(new PasswordResetLink(
             $this,
-            route('password.reset', ['token' => $token, 'email' => $this->email]),
+            // On APP_URL, not on whatever host the request for the link arrived at (see MailUrl).
+            MailUrl::route('password.reset', ['token' => $token, 'email' => $this->email]),
             // Read from config rather than restated, so the email cannot claim
             // a lifetime the token does not have.
             (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60),

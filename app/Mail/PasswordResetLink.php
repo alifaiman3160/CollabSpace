@@ -19,8 +19,8 @@ use Illuminate\Queue\SerializesModels;
  * not look like it came from the system it claims to is one people are right
  * to distrust, and one they will click anyway if the real thing looks the same.
  *
- * Rendered through the same markdown mail layout as AccountCreated, so both
- * carry identical branding.
+ * Rendered through the same email layout as AccountCreated (<x-email.layout>),
+ * so both carry identical branding, with a plain-text version alongside.
  */
 class PasswordResetLink extends Mailable
 {
@@ -42,7 +42,8 @@ class PasswordResetLink extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.reset-password',
+            view: 'emails.reset-password',
+            text: 'emails.text.reset-password',
             with: [
                 'user' => $this->user,
                 'resetUrl' => $this->resetUrl,

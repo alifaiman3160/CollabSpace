@@ -93,13 +93,14 @@ class SendTestMail extends Command
         return implode("\n", [
             'This is a test message from '.config('app.name').'.',
             '',
-            'If you are reading it, outgoing mail works: account details and',
+            'If you are reading it, outgoing mail works. Account details and',
             'password reset links will reach their recipients.',
             '',
-            'Sent to:   '.$recipient,
-            'Mailer:    '.$mailer,
-            'From host: '.config('app.url'),
-            'Sent at:   '.now()->format('j F Y, g:ia'),
+            // Labels without colons, like every other CollabSpace email.
+            'Sent to     '.$recipient,
+            'Mailer      '.$mailer,
+            'From host   '.config('app.url'),
+            'Sent at     '.now()->format('j F Y, g.ia'),
         ]);
     }
 

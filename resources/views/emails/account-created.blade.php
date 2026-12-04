@@ -1,49 +1,37 @@
-<x-mail::message>
-# Your account is ready
+@php
+    $app = config('app.name');
+    $p = 'margin: 0 0 14px;';
+@endphp
+<x-email.layout title="Your account is ready" pill="New account" :action-url="$loginUrl"
+                :preheader="'Your '.$app.' account is ready. Sign in with the temporary password inside.'">
+<p style="{{ $p }}">Hello {{ $user->name }},</p>
 
-Hello {{ $user->name }},
+<p style="{{ $p }}">{{ $createdBy ?: 'An administrator' }} has created a {{ $app }} account for you. {{ $app }} is where your group coursework lives, with the shared task board, documents, group chat, and the contribution record your lecturer sees.</p>
 
-@if ($createdBy)
-{{ $createdBy }} has created a {{ config('app.name') }} account for you.
-@else
-An administrator has created a {{ config('app.name') }} account for you.
-@endif
-{{ config('app.name') }} is where your group coursework lives — the shared task
-board, documents, group chat, and the contribution record your lecturer sees.
-
-**Your sign-in details**
-
-- **Email:** {{ $user->email }}
-- **Temporary password:** {{ $temporaryPassword }}
-- **Role:** {{ $roleLabel }}
+<x-email.details heading="Your sign-in details">
+<x-email.detail label="Email">{{ $user->email }}</x-email.detail>
+<x-email.detail label="Temporary password" mono>{{ $temporaryPassword }}</x-email.detail>
+<x-email.detail label="Role" :last="! $user->matric_no">{{ $roleLabel }}</x-email.detail>
 @if ($user->matric_no)
-- **Matriculation number:** {{ $user->matric_no }}
+<x-email.detail label="Matriculation number" last>{{ $user->matric_no }}</x-email.detail>
 @endif
+</x-email.details>
 
-<x-mail::button :url="$loginUrl">
-Sign in to {{ config('app.name') }}
-</x-mail::button>
+<x-email.button :url="$loginUrl">Sign in to {{ $app }}</x-email.button>
 
-## What happens first
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 28px 0 22px;">
+<tr><td style="border-top: 1px solid #d0d0df; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+</table>
 
-The password above is temporary. The first time you sign in, {{ config('app.name') }}
-will ask you to replace it before you can reach anything else — so please sign in
-soon and choose your own.
+<h2 style="margin: 0 0 10px; font-size: 17px; line-height: 1.3; font-weight: 800; letter-spacing: -0.2px; color: #111114;">What happens first</h2>
+
+<p style="{{ $p }}">The password above is temporary. The first time you sign in, {{ $app }} will ask you to replace it before you can reach anything else, so please sign in soon and choose your own.</p>
 
 @if ($user->role === 'student')
-You will not see a task board straight away. Your lecturer assigns you to a group
-for each subject, and your workspace appears once that happens. There is nothing
-you need to do about that.
+<p style="{{ $p }}">You will not see a task board straight away. Your lecturer assigns you to a group for each subject, and your workspace appears once that happens. There is nothing you need to do about that.</p>
 @endif
 
-If you were not expecting this email, please tell your faculty administrator —
-do not sign in.
+<p style="{{ $p }} color: #75757f;">If you were not expecting this email, please tell your faculty administrator and do not sign in.</p>
 
-Thanks,<br>
-{{ config('app.name') }}
-
-<x-mail::subcopy>
-If the button above does not work, paste this address into your browser:
-[{{ $loginUrl }}]({{ $loginUrl }})
-</x-mail::subcopy>
-</x-mail::message>
+<p style="margin: 22px 0 0;">Thanks,<br>{{ $app }}</p>
+</x-email.layout>

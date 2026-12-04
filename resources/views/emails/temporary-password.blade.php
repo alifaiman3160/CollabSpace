@@ -1,36 +1,27 @@
-<x-mail::message>
-# Your password has been reset
+@php
+    $app = config('app.name');
+    $p = 'margin: 0 0 14px;';
+@endphp
+<x-email.layout title="Your password has been reset" pill="Password reset" :action-url="$loginUrl"
+                :preheader="'You have a new temporary password for '.$app.'. Sign in soon and choose your own.'">
+<p style="{{ $p }}">Hello {{ $user->name }},</p>
 
-Hello {{ $user->name }},
+<p style="{{ $p }}">{{ $issuedBy ?: 'An administrator' }} has issued you a new temporary password for {{ $app }}. Your previous password stopped working the moment this was done.</p>
 
-@if ($issuedBy)
-{{ $issuedBy }} has issued you a new temporary password for {{ config('app.name') }}.
-@else
-An administrator has issued you a new temporary password for {{ config('app.name') }}.
-@endif
-Your previous password stopped working the moment this was done.
+<x-email.details heading="Your temporary password">
+<x-email.detail label="Email">{{ $user->email }}</x-email.detail>
+<x-email.detail label="Temporary password" mono last>{{ $temporaryPassword }}</x-email.detail>
+</x-email.details>
 
-**Your temporary password**
+<x-email.button :url="$loginUrl">Sign in to {{ $app }}</x-email.button>
 
-- **Email:** {{ $user->email }}
-- **Temporary password:** {{ $temporaryPassword }}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 28px 0 22px;">
+<tr><td style="border-top: 1px solid #d0d0df; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+</table>
 
-<x-mail::button :url="$loginUrl">
-Sign in to {{ config('app.name') }}
-</x-mail::button>
+<p style="{{ $p }}">The password above is temporary. {{ $app }} will ask you to replace it the first time you sign in with it, before you can reach anything else, so please do that soon and choose your own.</p>
 
-The password above is temporary. {{ config('app.name') }} will ask you to replace
-it the first time you sign in with it, before you can reach anything else, so
-please do that soon and choose your own.
+<p style="{{ $p }}"><strong>If you did not ask for this</strong>, tell your faculty administrator now. Somebody has reset your account without your knowledge.</p>
 
-**If you did not ask for this**, tell your faculty administrator now — somebody
-has reset your account without your knowledge.
-
-Thanks,<br>
-{{ config('app.name') }}
-
-<x-mail::subcopy>
-If the button above does not work, paste this address into your browser:
-[{{ $loginUrl }}]({{ $loginUrl }})
-</x-mail::subcopy>
-</x-mail::message>
+<p style="margin: 22px 0 0;">Thanks,<br>{{ $app }}</p>
+</x-email.layout>
