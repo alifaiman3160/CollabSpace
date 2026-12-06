@@ -9,10 +9,12 @@ use App\Support\Formation\CsvReader;
 use App\Support\Formation\FormationException;
 use App\Support\Formation\FormationSession;
 use App\Support\Formation\GroupFormation;
+use App\Support\Formation\GroupSheetReader;
 use App\Support\Formation\ImportBuilder;
 use App\Support\Formation\ImportReview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -43,6 +45,7 @@ class ImportFormationController extends LecturerController
         protected ImportReview $review,
         protected FormationSession $held,
         protected GroupFormation $formation,
+        protected GroupSheetReader $sheetReader,
     ) {}
 
     /*
@@ -112,13 +115,21 @@ class ImportFormationController extends LecturerController
         }
 
         $validated = $request->validate([
-            'file' => ['required', 'file', 'extensions:csv,txt', 'max:1024'],
+            'file' => ['required', 'file', 'extensions:csv,txt,xlsx', 'max:5120'],
             'layout' => ['required', Rule::in([ImportBuilder::LAYOUT_GROUP_ROWS, ImportBuilder::LAYOUT_STUDENT_ROWS])],
         ], [
-            'file.required' => 'Choose the CSV file you exported from the form.',
-            'file.extensions' => 'That is not a CSV file. In Google Forms: Responses, then the spreadsheet menu, then Download as CSV.',
-            'file.max' => 'That file is over 1 MB, which is far more than a group form produces.',
+            'file.required' => 'Choose the CSV file you exported from the form, or the Excel group list.',
+            'file.extensions' => 'That is not a CSV or Excel (.xlsx) file. In Google Forms: Responses, then the spreadsheet menu, then Download as CSV.',
+            'file.max' => 'That file is over 5 MB, which is far more than a group list needs.',
         ]);
+
+        if (strtolower($validated['file']->getClientOriginalExtension()) === 'xlsx') {
+            return $this->storeSheet($validated['file'], $subject, $section);
+        }
+
+        if ($validated['file']->getSize() > 1024 * 1024) {
+            return back()->withErrors(['file' => 'That file is over 1 MB, which is far more than a group form produces.'])->withInput();
+        }
 
         try {
             $read = $this->reader->read($validated['file']->getRealPath());
@@ -139,6 +150,40 @@ class ImportFormationController extends LecturerController
         ]);
 
         return redirect()->route('lecturer.formation.import.columns', [$subject, $token]);
+    }
+
+    /**
+     * An Excel group list (GroupSheetReader): the columns are known, so it goes straight to the review.
+     *
+     * Groups are imported one section at a time, and such a list often holds every section of the class side by
+     * side. A group none of whose students is enrolled in the chosen section is therefore left out, and said so; if
+     * no group matches the section at all, everything is kept, and the review shows who is not in it.
+     */
+    protected function storeSheet(UploadedFile $file, Subject $subject, Section $section): RedirectResponse
+    {
+        try {
+            $read = $this->sheetReader->read($file->getRealPath());
+        } catch (FormationException $e) {
+            return back()->withErrors(['file' => $e->getMessage()])->withInput();
+        }
+
+        $read = $this->sheetReader->forSection($read, $section);
+        $draft = $this->builder->build($read['rows'], GroupSheetReader::ROLES, ImportBuilder::LAYOUT_STUDENT_ROWS);
+        $draft['notes'] = array_merge($read['notes'], $draft['notes']);
+
+        $token = $this->held->put(self::KIND, $subject->getKey(), [
+            'stage' => 'review',
+            'section_id' => $section->getKey(),
+            'layout' => ImportBuilder::LAYOUT_STUDENT_ROWS,
+            'filename' => $this->safeName($file->getClientOriginalName()),
+            'headers' => $read['headers'],
+            'rows' => $read['rows'],
+            'roles' => GroupSheetReader::ROLES,
+            'draft' => $draft,
+            'decisions' => [],
+        ]);
+
+        return redirect()->route('lecturer.formation.import.review', [$subject, $token]);
     }
 
     /*

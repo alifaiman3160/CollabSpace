@@ -27,6 +27,18 @@
                 </p>
             </div>
 
+            <div class="flex items-start gap-3 rounded-card border border-surface-line bg-surface-soft px-4 py-3" data-sheet-help>
+                <x-icon name="folder" size="17" class="mt-0.5 shrink-0 text-ink-300" />
+                <p class="text-meta leading-[1.55] text-ink-400">
+                    <span class="font-bold text-ink-600">Already have the groups in Excel?</span>
+                    Upload the <span class="font-semibold text-ink-600">.xlsx</span> file as it is. Each group needs a
+                    heading such as <span class="font-semibold text-ink-600">GROUP 3A1:</span> with the members' matric
+                    numbers in the rows below it, and the leader's row highlighted in the colour the sheet uses for
+                    "Group Leader" (yellow if it has no key). Phone numbers and other columns are ignored, and groups of
+                    other sections are left out. The layout choice below does not matter for an Excel file.
+                </p>
+            </div>
+
             <fieldset class="flex flex-col gap-2.5">
                 <legend class="mb-1 text-meta font-bold text-ink-700">How is the form laid out?</legend>
 
@@ -63,8 +75,8 @@
             </fieldset>
 
             <div class="flex flex-col gap-2">
-                <x-input-label for="file" value="CSV file" />
-                <input id="file" name="file" type="file" accept=".csv,.txt,text/csv" required
+                <x-input-label for="file" value="CSV or Excel (.xlsx) file" />
+                <input id="file" name="file" type="file" accept=".csv,.txt,.xlsx,text/csv" required
                        class="block w-full rounded-[16px] border border-surface-line bg-surface p-3 text-meta text-ink-600
                               file:mr-4 file:rounded-pill file:border-0 file:bg-surface-muted file:px-4 file:py-2
                               file:text-meta file:font-bold file:text-ink hover:file:bg-surface-hover">

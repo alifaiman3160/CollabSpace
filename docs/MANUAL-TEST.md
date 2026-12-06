@@ -1123,3 +1123,12 @@ No migration. Keep `MAIL_MAILER=log` for this check. No queue worker and no cron
 - **A refused email.** With a wrong mail setting on a local copy (never the real server), send: the rows show "Not sent" and the footer offers **Send the N again**. Fix the setting and press it: only those rows are sent again.
 - **Who is skipped.** Students who already signed in and set their own password, deactivated accounts and students of other subjects get nothing (a row that signed in meanwhile shows "Already signed in"). Sending a student again gives them a new password; only the newest one works.
 - **Sign in.** Sign in as one imported student with the password from the log: held on the change-password screen, then the student dashboard, with the subject listed.
+
+## Importing groups from an Excel group list
+
+No migration. Use made-up students, or a copy of the subject on a local database.
+
+- **Upload.** As the lecturer: Auto-assign students > choose section 03A > Import. The upload screen explains "Already have the groups in Excel?" and the file box accepts `.xlsx`. Upload the group list (blocks headed "GROUP 3A1:", matric numbers below, leader rows highlighted in the colour beside "Group Leader"). It goes straight to the review: no column screen.
+- **Review.** Only the 03A groups are listed, in order (Group 3A1, 3A2 …), with a note "Left out N groups with no student in section 03A: Group 3B1, … Import them from that section." Each student is matched by matric number; the highlighted student is shown as leader. A matric that is not registered, or a student not in 03A, is listed as a problem and stops a full import. Nothing is created yet.
+- **Confirm.** Press Create N groups: the groups exist with those members and those leaders, and each student is notified. Repeat for section 03B with the same file: only the 03B groups are imported.
+- **Wrong file.** A spreadsheet with no "GROUP …" headings is refused with "No groups were found in this spreadsheet…". A CSV still works as before.
