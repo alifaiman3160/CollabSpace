@@ -55,9 +55,9 @@ class FeedbackAndConfirmationTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
                 'name' => 'Nurul Izzah',
-                'email' => 'nurul@student.collabspace.test',
+                'email' => 'cb21024@adab.umpsa.edu.my',
                 'role' => 'student',
-                'matric_no' => 'A21EC0024',
+                'matric_no' => 'CB21024',
             ])
             ->assertSessionHas('status');
 

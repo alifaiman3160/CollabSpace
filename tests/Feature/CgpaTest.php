@@ -38,15 +38,15 @@ class CgpaTest extends TestCase
     {
         return $this->actingAs($this->admin)->post(route('admin.users.store'), $overrides + [
             'name' => 'Nurul Izzah',
-            'email' => 'nurul@student.collabspace.test',
+            'email' => 'cb21024@adab.umpsa.edu.my',
             'role' => 'student',
-            'matric_no' => 'A21EC0024',
+            'matric_no' => 'CB21024',
         ]);
     }
 
     protected function stored(): ?string
     {
-        return User::where('email', 'nurul@student.collabspace.test')->first()?->cgpa;
+        return User::where('email', 'cb21024@adab.umpsa.edu.my')->first()?->cgpa;
     }
 
     /*
@@ -95,7 +95,7 @@ class CgpaTest extends TestCase
     {
         $this->create(['cgpa' => '4.50'])->assertSessionHasErrors('cgpa');
 
-        $this->assertNull(User::where('email', 'nurul@student.collabspace.test')->first());
+        $this->assertNull(User::where('email', 'cb21024@adab.umpsa.edu.my')->first());
     }
 
     public function test_a_negative_value_is_refused(): void

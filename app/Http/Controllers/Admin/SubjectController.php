@@ -88,7 +88,11 @@ class SubjectController extends Controller
         $subject->load(['sections' => fn ($q) => $q->withCount(['enrolments', 'groups'])->orderBy('name')])
             ->loadCount(['enrolments', 'groups']);
 
-        return view('admin.subjects.edit', ['subject' => $subject, 'lecturers' => $this->lecturers()]);
+        return view('admin.subjects.edit', [
+            'subject' => $subject,
+            'lecturers' => $this->lecturers(),
+            'waitingForSignIn' => SignInEmailController::waiting($subject)->count(),
+        ]);
     }
 
     public function update(SubjectRequest $request, Subject $subject): RedirectResponse

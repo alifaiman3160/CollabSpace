@@ -308,9 +308,9 @@ class SessionSecurityTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Nurul Izzah Hamzah',
-            'email' => 'nurul.izzah@student.collabspace.test',
+            'email' => 'cb21024@adab.umpsa.edu.my',
             'role' => 'student',
-            'matric_no' => 'A21EC0024',
+            'matric_no' => 'CB21024',
         ])->assertSessionHasNoErrors();
 
         $temporary = null;
@@ -323,11 +323,11 @@ class SessionSecurityTest extends TestCase
         $this->signOutOfTests();
 
         // Signing in with the temporary password works, and lands on the forced change.
-        $this->post('/login', ['email' => 'nurul.izzah@student.collabspace.test', 'password' => $temporary])
+        $this->post('/login', ['email' => 'cb21024@adab.umpsa.edu.my', 'password' => $temporary])
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('dashboard', absolute: false));
 
-        $user = User::where('email', 'nurul.izzah@student.collabspace.test')->first();
+        $user = User::where('email', 'cb21024@adab.umpsa.edu.my')->first();
         $this->assertAuthenticatedAs($user);
         $this->get(route('student.dashboard'))->assertRedirect(route('password.change'));
 

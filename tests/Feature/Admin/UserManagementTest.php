@@ -120,9 +120,9 @@ class UserManagementTest extends TestCase
 
         $response = $this->actingAs($this->admin())->post(route('admin.users.store'), [
             'name' => 'Nurul Izzah',
-            'email' => 'nurul@student.collabspace.test',
+            'email' => 'cb21024@adab.umpsa.edu.my',
             'role' => 'student',
-            'matric_no' => 'A21EC0024',
+            'matric_no' => 'CB21024',
         ]);
 
         $response->assertRedirect(route('admin.users'))
@@ -131,10 +131,10 @@ class UserManagementTest extends TestCase
             ->assertSessionMissing('temporary_password')
             ->assertSessionHas('status');
 
-        $user = User::where('email', 'nurul@student.collabspace.test')->firstOrFail();
+        $user = User::where('email', 'cb21024@adab.umpsa.edu.my')->firstOrFail();
 
         $this->assertSame('student', $user->role);
-        $this->assertSame('A21EC0024', $user->matric_no);
+        $this->assertSame('CB21024', $user->matric_no);
         $this->assertTrue($user->must_change_password);
         $this->assertTrue($user->is_active);
 
@@ -170,14 +170,14 @@ class UserManagementTest extends TestCase
 
     public function test_a_duplicate_matric_number_is_rejected(): void
     {
-        User::factory()->create(['matric_no' => 'A21EC0011']);
+        User::factory()->create(['matric_no' => 'CB21011']);
 
         $this->actingAs($this->admin())
             ->post(route('admin.users.store'), [
                 'name' => 'Clash',
                 'email' => 'clash@student.collabspace.test',
                 'role' => 'student',
-                'matric_no' => 'A21EC0011',
+                'matric_no' => 'CB21011',
             ])
             ->assertSessionHasErrors('matric_no');
     }
@@ -188,14 +188,14 @@ class UserManagementTest extends TestCase
 
     public function test_an_admin_can_edit_an_account(): void
     {
-        $user = User::factory()->create(['name' => 'Old Name', 'matric_no' => 'A21EC0099']);
+        $user = User::factory()->create(['name' => 'Old Name', 'matric_no' => 'CB21099']);
 
         $this->actingAs($this->admin())
             ->put(route('admin.users.update', $user), [
                 'name' => 'New Name',
                 'email' => $user->email,
                 'role' => 'student',
-                'matric_no' => 'A21EC0099',
+                'matric_no' => 'CB21099',
             ])
             ->assertRedirect(route('admin.users'));
 
@@ -204,13 +204,13 @@ class UserManagementTest extends TestCase
 
     public function test_promoting_a_student_to_lecturer_clears_the_matric_number(): void
     {
-        $user = User::factory()->create(['matric_no' => 'A21EC0088']);
+        $user = User::factory()->create(['matric_no' => 'CB21088']);
 
         $this->actingAs($this->admin())->put(route('admin.users.update', $user), [
             'name' => $user->name,
             'email' => $user->email,
             'role' => 'lecturer',
-            'matric_no' => 'A21EC0088',
+            'matric_no' => 'CB21088',
         ])->assertSessionHasNoErrors();
 
         $this->assertNull($user->fresh()->matric_no);
@@ -226,7 +226,7 @@ class UserManagementTest extends TestCase
                 'name' => $admin->name,
                 'email' => $admin->email,
                 'role' => 'student',
-                'matric_no' => 'A21EC0001',
+                'matric_no' => 'CB21001',
             ])
             ->assertSessionHasErrors('role');
 

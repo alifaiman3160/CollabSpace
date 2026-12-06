@@ -61,6 +61,18 @@
                     <x-input-error :messages="$errors->get('name')" />
                 </div>
 
+                @if ($user->isStudent())
+                    {{-- Made from the matriculation number by the administrator, so it is read here and not changed. --}}
+                    <div class="flex flex-col gap-2" data-readonly-email>
+                        <x-input-label for="readonly-email" value="Email address" />
+                        <div class="relative">
+                            <input id="readonly-email" type="text" readonly aria-readonly="true" value="{{ $user->email }}"
+                                   class="h-[52px] w-full cursor-not-allowed rounded-[16px] border border-surface-line bg-surface-muted px-[18px] pr-11 text-[14px] font-medium text-ink-400 focus:outline-none focus:ring-2 focus:ring-ink/10" />
+                            <x-icon name="lock" size="16" class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-300" />
+                        </div>
+                        <p class="text-label text-ink-400">Set by your administrator. Ask them if it needs to change.</p>
+                    </div>
+                @else
                 <div class="flex flex-col gap-5"
                      x-data="{ email: @js(old('email', $user->email)), original: @js($user->email) }">
                     <div class="flex flex-col gap-2">
@@ -84,6 +96,7 @@
                         </p>
                     </div>
                 </div>
+                @endif
 
                 {{-- Set by the administrator, so it can be read here and not changed. --}}
                 <div class="flex flex-col gap-2" data-readonly-field>

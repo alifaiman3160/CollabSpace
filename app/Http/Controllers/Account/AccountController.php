@@ -76,6 +76,14 @@ class AccountController extends Controller
     {
         $user = $request->user();
 
+        // A student's address is made from their matriculation number by the administrator (App\Support\StudentEmail)
+        // and is read-only here, like the number itself: only the name can change, whatever else is sent.
+        if ($user->isStudent()) {
+            $user->fill($request->validate(['name' => ['required', 'string', 'max:255']]))->save();
+
+            return back()->with('status', 'Your details have been updated.');
+        }
+
         // The address is how a password reset reaches the account, so changing it needs the password: a session left
         // open on a lab computer must not be enough to redirect the reset link and take the account. A name change
         // alone does not ask for it. (Its own field name, so an error here does not also show under "Change password".)

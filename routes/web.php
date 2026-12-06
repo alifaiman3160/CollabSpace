@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\ClassListImportController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\SignInEmailController;
 use App\Http\Controllers\Admin\SubjectController as AdminSubjectController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Account\AccountController;
@@ -148,6 +150,19 @@ Route::middleware(['auth', 'password.changed', 'role:admin'])
         Route::get('subjects/{subject}/edit', [AdminSubjectController::class, 'edit'])->name('subjects.edit');
         Route::put('subjects/{subject}', [AdminSubjectController::class, 'update'])->name('subjects.update');
         Route::delete('subjects/{subject}', [AdminSubjectController::class, 'destroy'])->name('subjects.destroy');
+
+        // Bringing a class in from the university's class list PDF: read, reviewed, then confirmed. Sends no email.
+        Route::get('subjects/{subject}/import', [ClassListImportController::class, 'create'])->name('subjects.import');
+        Route::post('subjects/{subject}/import', [ClassListImportController::class, 'store'])->name('subjects.import.store');
+        Route::get('subjects/{subject}/import/{token}', [ClassListImportController::class, 'review'])->whereAlphaNumeric('token')->name('subjects.import.review');
+        Route::post('subjects/{subject}/import/{token}', [ClassListImportController::class, 'update'])->whereAlphaNumeric('token')->name('subjects.import.update');
+        Route::post('subjects/{subject}/import/{token}/confirm', [ClassListImportController::class, 'confirm'])->whereAlphaNumeric('token')->name('subjects.import.confirm');
+        Route::delete('subjects/{subject}/import/{token}', [ClassListImportController::class, 'discard'])->whereAlphaNumeric('token')->name('subjects.import.discard');
+
+        // Sign-in details for the students who have not signed in yet: only when asked, behind a confirmation.
+        Route::get('subjects/{subject}/sign-in-emails', [SignInEmailController::class, 'create'])->name('subjects.signin-emails.preview');
+        // Sent from the preview a few students per request; the limit only stops a runaway loop.
+        Route::post('subjects/{subject}/sign-in-emails', [SignInEmailController::class, 'store'])->middleware('throttle:60,1')->name('subjects.signin-emails');
     });
 
 /*

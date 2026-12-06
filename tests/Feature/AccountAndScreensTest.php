@@ -90,21 +90,44 @@ class AccountAndScreensTest extends TestCase
 
     public function test_changing_the_email_clears_verification(): void
     {
-        $this->actingAs($this->student)->patch(route('account.update'), [
+        // A lecturer: a student's address is made from the matriculation number and cannot be changed here.
+        $this->actingAs($this->lecturer)->patch(route('account.update'), [
             // A new address needs the current password (AccountControllerSecurityTest covers the refusal).
-            'name' => $this->student->name, 'email' => 'new.address@student.collabspace.test', 'email_current_password' => 'password',
+            'name' => $this->lecturer->name, 'email' => 'new.address@umpsa.test', 'email_current_password' => 'password',
         ])->assertSessionHasNoErrors();
 
-        $this->assertNull($this->student->fresh()->email_verified_at);
+        $this->assertNull($this->lecturer->fresh()->email_verified_at);
     }
 
     public function test_an_email_already_in_use_is_rejected(): void
     {
         $other = User::factory()->student()->create();
 
-        $this->actingAs($this->student)
-            ->patch(route('account.update'), ['name' => 'X', 'email' => $other->email])
+        $this->actingAs($this->lecturer)
+            ->patch(route('account.update'), ['name' => 'X', 'email' => $other->email, 'email_current_password' => 'password'])
             ->assertSessionHasErrors('email');
+    }
+
+    public function test_a_student_cannot_change_their_email(): void
+    {
+        $before = $this->student->email;
+
+        $this->actingAs($this->student)->patch(route('account.update'), [
+            'name' => 'Alif A. Jaafar', 'email' => 'personal@example.test', 'email_current_password' => 'password',
+        ])->assertSessionHasNoErrors();
+
+        $fresh = $this->student->fresh();
+        $this->assertSame($before, $fresh->email);
+        $this->assertSame('Alif A. Jaafar', $fresh->name);
+    }
+
+    public function test_a_student_sees_their_email_read_only(): void
+    {
+        $this->actingAs($this->student)->get(route('account'))
+            ->assertOk()
+            ->assertSee('data-readonly-email', false)
+            ->assertSee('Set by your administrator.')
+            ->assertDontSee('id="email_current_password"', false);
     }
 
     public function test_role_cannot_be_escalated_through_the_account_form(): void

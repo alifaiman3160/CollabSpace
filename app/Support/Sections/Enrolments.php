@@ -95,6 +95,35 @@ class Enrolments
     }
 
     /**
+     * Enrols a student in one subject, leaving their other subjects alone (sync() replaces them all). Already in the
+     * same section: nothing changes. Already in another section of it: refused, because moving a student is a
+     * decision for the account form, where their group is checked.
+     *
+     * @throws EnrolmentException
+     */
+    public static function add(User $student, Subject $subject, string $sectionName, bool $createMissing = true): Enrolment
+    {
+        return DB::transaction(function () use ($student, $subject, $sectionName, $createMissing) {
+            $section = self::section($subject, $sectionName, $createMissing);
+
+            $current = Enrolment::query()
+                ->where('user_id', $student->getKey())
+                ->where('subject_id', $subject->getKey())
+                ->first();
+
+            if ($current !== null && $current->section_id !== $section->getKey()) {
+                throw new EnrolmentException("{$student->name} is already in another section of {$subject->code}. Change their section under User accounts.");
+            }
+
+            return $current ?? Enrolment::create([
+                'user_id' => $student->getKey(),
+                'subject_id' => $subject->getKey(),
+                'section_id' => $section->getKey(),
+            ]);
+        });
+    }
+
+    /**
      * The subject's section with this name (any capitals). Created when it does not exist yet, unless $create is false,
      * in which case a missing one is an error that points the administrator to the Subjects screen.
      *

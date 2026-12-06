@@ -10,7 +10,16 @@
 @php($lockRole = $user !== null && auth()->check() && $user->is(auth()->user()))
 
 <div class="flex max-w-xl flex-col gap-5 rounded-panel border border-surface-line bg-surface p-6 shadow-subtle"
-     x-data="{ role: '{{ old('role', $user?->role ?? 'student') }}' }">
+     x-data="{
+         role: '{{ old('role', $user?->role ?? 'student') }}',
+         matric: {{ Js::from((string) old('matric_no', $user?->matric_no)) }},
+         emailChoice: {{ Js::from(old('email_choice', \App\Support\StudentEmail::choiceFor($user?->matric_no, $user?->role === 'student' ? $user->email : null))) }},
+         domain: {{ Js::from(\App\Support\StudentEmail::domain()) }},
+         get studentEmail() {
+             const m = this.matric.trim().toUpperCase()
+             return /^[A-Z]{2}[0-9]{5}$/.test(m) ? m.toLowerCase() + '@' + this.domain : ''
+         },
+     }">
 
     <div class="flex flex-col gap-2">
         <x-input-label for="name" value="Full name" />
@@ -20,12 +29,17 @@
         <x-input-error :messages="$errors->get('name')" />
     </div>
 
-    <div class="flex flex-col gap-2">
+    {{-- Typed in for lecturers and administrators. A student's address is chosen further down, under the
+         matriculation number it is normally made from (App\Support\StudentEmail). --}}
+    <div class="flex flex-col gap-2" x-show="role !== 'student'" x-cloak data-email-field>
         <x-input-label for="email" value="Email address" />
-        <x-text-input id="email" name="email" type="email" required
-                      :value="old('email', $user?->email)"
-                      placeholder="name@collabspace.test" />
-        <x-input-error :messages="$errors->get('email')" />
+        <x-text-input id="email" name="email" type="email"
+                      x-bind:required="role !== 'student'" x-bind:disabled="role === 'student'"
+                      :value="old('email', $user?->role === 'student' ? '' : $user?->email)"
+                      placeholder="name@umpsa.edu.my" />
+        @if (old('role', $user?->role ?? 'student') !== 'student')
+            <x-input-error :messages="$errors->get('email')" />
+        @endif
     </div>
 
     <div class="flex flex-col gap-2">
@@ -76,10 +90,48 @@
         <x-input-label for="matric_no" value="Matriculation number" />
         <x-text-input id="matric_no" name="matric_no" type="text"
                       :value="old('matric_no', $user?->matric_no)"
-                      placeholder="A21EC0011"
+                      x-model="matric"
+                      placeholder="{{ \App\Support\StudentEmail::EXAMPLE }}"
                       class="uppercase" />
+        <p class="text-meta leading-[1.5] text-ink-400">2 letters for the course, 2 digits for the year of intake, 3 digits for the number. For example {{ \App\Support\StudentEmail::EXAMPLE }}.</p>
         <x-input-error :messages="$errors->get('matric_no')" />
     </div>
+
+    {{-- The student's address: the one made from the number above, unless the administrator gives another. --}}
+    <fieldset class="flex flex-col gap-2" x-show="role === 'student'" x-cloak data-student-email>
+        <legend class="mb-1 text-meta font-bold text-ink-700">Email address</legend>
+
+        <label class="flex cursor-pointer items-start gap-3 rounded-[16px] border border-surface-line px-4 py-3 has-[:checked]:border-periwinkle-deep has-[:checked]:bg-periwinkle-soft">
+            <input type="radio" name="email_choice" value="{{ \App\Support\StudentEmail::CHOICE_MATRIC }}" x-model="emailChoice"
+                   x-bind:disabled="role !== 'student'"
+                   class="mt-1 size-4 shrink-0 border-surface-strong text-ink focus:ring-ink/20">
+            <span class="flex min-w-0 flex-col gap-0.5 text-[14px]">
+                <span class="font-bold text-ink">University address</span>
+                <span class="break-all font-semibold text-ink-600" x-show="studentEmail" x-text="studentEmail"></span>
+                <span class="text-meta text-ink-400" x-show="! studentEmail">Type the matriculation number to see it.</span>
+            </span>
+        </label>
+
+        <label class="flex cursor-pointer items-start gap-3 rounded-[16px] border border-surface-line px-4 py-3 has-[:checked]:border-periwinkle-deep has-[:checked]:bg-periwinkle-soft">
+            <input type="radio" name="email_choice" value="{{ \App\Support\StudentEmail::CHOICE_OTHER }}" x-model="emailChoice"
+                   x-bind:disabled="role !== 'student'"
+                   class="mt-1 size-4 shrink-0 border-surface-strong text-ink focus:ring-ink/20" data-email-other>
+            <span class="flex min-w-0 flex-1 flex-col gap-2 text-[14px]">
+                <span class="font-bold text-ink">Another address</span>
+                <x-text-input name="email" type="email" aria-label="The student's email address"
+                              x-show="emailChoice === '{{ \App\Support\StudentEmail::CHOICE_OTHER }}'"
+                              x-bind:required="role === 'student' && emailChoice === '{{ \App\Support\StudentEmail::CHOICE_OTHER }}'"
+                              x-bind:disabled="role !== 'student' || emailChoice !== '{{ \App\Support\StudentEmail::CHOICE_OTHER }}'"
+                              :value="old('email', $user?->role === 'student' ? $user->email : '')"
+                              placeholder="name@example.com" data-student-email-input />
+            </span>
+        </label>
+
+        <p class="text-meta text-ink-400">The sign-in details are sent to this address. Only an administrator can change it.</p>
+        @if (old('role', $user?->role ?? 'student') === 'student')
+            <x-input-error :messages="$errors->get('email')" />
+        @endif
+    </fieldset>
 
     {{-- Only students carry a CGPA. It is typed in here by hand: nothing in
          CollabSpace is connected to an academic system, so the figure is only

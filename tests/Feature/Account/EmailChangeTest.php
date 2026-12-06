@@ -20,7 +20,9 @@ class EmailChangeTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->student()->create([
+        // A lecturer: only lecturers and administrators type their own address. A student's is made from the
+        // matriculation number and cannot be changed (AccountAndScreensTest).
+        $this->user = User::factory()->lecturer()->create([
             'email' => 'alif@student.collabspace.test',
             'must_change_password' => false,
         ]);

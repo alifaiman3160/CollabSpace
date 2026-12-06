@@ -29,9 +29,9 @@ class AccountEmailTest extends TestCase
     {
         $this->actingAs($this->admin)->post(route('admin.users.store'), [
             'name' => 'Nurul Izzah Hamzah',
-            'email' => 'nurul.izzah@student.collabspace.test',
+            'email' => 'cb21024@adab.umpsa.edu.my',
             'role' => 'student',
-            'matric_no' => 'A21EC0024',
+            'matric_no' => 'CB21024',
         ]);
     }
 
@@ -42,7 +42,7 @@ class AccountEmailTest extends TestCase
         $this->createStudent();
 
         Mail::assertSent(AccountCreated::class, function (AccountCreated $mail) {
-            return $mail->hasTo('nurul.izzah@student.collabspace.test');
+            return $mail->hasTo('cb21024@adab.umpsa.edu.my');
         });
     }
 
@@ -52,7 +52,7 @@ class AccountEmailTest extends TestCase
 
         $this->createStudent();
 
-        $user = User::where('email', 'nurul.izzah@student.collabspace.test')->sole();
+        $user = User::where('email', 'cb21024@adab.umpsa.edu.my')->sole();
 
         Mail::assertSent(AccountCreated::class, function (AccountCreated $mail) use ($user) {
             // The password in the email must be the one that actually works.
@@ -70,9 +70,9 @@ class AccountEmailTest extends TestCase
             $html = $mail->render();
 
             return str_contains($html, 'Nurul Izzah Hamzah')
-                && str_contains($html, 'nurul.izzah@student.collabspace.test')
+                && str_contains($html, 'cb21024@adab.umpsa.edu.my')
                 && str_contains($html, $mail->temporaryPassword)
-                && str_contains($html, 'A21EC0024')
+                && str_contains($html, 'CB21024')
                 && str_contains($html, 'Student')
                 && str_contains($html, route('login'))
                 && str_contains($html, 'temporary');
@@ -122,7 +122,7 @@ class AccountEmailTest extends TestCase
         $this->createStudent();
 
         $this->assertStringContainsString(
-            'emailed to nurul.izzah@student.collabspace.test',
+            'emailed to cb21024@adab.umpsa.edu.my',
             session('status'),
         );
     }
@@ -139,7 +139,7 @@ class AccountEmailTest extends TestCase
 
         $this->createStudent();
 
-        $this->assertDatabaseHas('users', ['email' => 'nurul.izzah@student.collabspace.test']);
+        $this->assertDatabaseHas('users', ['email' => 'cb21024@adab.umpsa.edu.my']);
         $this->assertStringContainsString('could not be emailed', session('status'));
     }
 
@@ -189,7 +189,7 @@ class AccountEmailTest extends TestCase
 
         $this->assertNotNull(session('temporary_password'));
 
-        $user = User::where('email', 'nurul.izzah@student.collabspace.test')->sole();
+        $user = User::where('email', 'cb21024@adab.umpsa.edu.my')->sole();
 
         // And it is the password that actually works, not a stale one.
         $this->assertTrue(Hash::check(session('temporary_password'), $user->password));

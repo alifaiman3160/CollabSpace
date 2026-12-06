@@ -51,7 +51,7 @@ class EnrolmentFormTest extends TestCase
     protected function create(array $extra = []): \Illuminate\Testing\TestResponse
     {
         return $this->actingAs($this->admin)->post(route('admin.users.store'), [
-            'name' => 'Aina Student', 'email' => 'aina@student.test', 'role' => 'student', 'matric_no' => 'A21EC0001',
+            'name' => 'Aina Student', 'email' => 'cb21001@adab.umpsa.edu.my', 'role' => 'student', 'matric_no' => 'CB21001',
             ...$extra,
         ]);
     }
@@ -67,7 +67,7 @@ class EnrolmentFormTest extends TestCase
 
     protected function student(): User
     {
-        return User::factory()->student()->create(['matric_no' => 'A21EC0099']);
+        return User::factory()->student()->create(['matric_no' => 'CB21099']);
     }
 
     protected function rows(User $student): array
@@ -100,7 +100,7 @@ class EnrolmentFormTest extends TestCase
             ['subject_id' => $this->two->id, 'section' => '  1B '],
         ]])->assertRedirect(route('admin.users'))->assertSessionHasNoErrors();
 
-        $student = User::where('email', 'aina@student.test')->sole();
+        $student = User::where('email', 'cb21001@adab.umpsa.edu.my')->sole();
 
         $this->assertSame(['BCS3323' => '1A', 'SECJ3104' => '1B'], $this->rows($student));
         $this->assertSame(4, Section::where('subject_id', $this->one->id)->count(), 'Enrolling creates no section.');
@@ -109,7 +109,7 @@ class EnrolmentFormTest extends TestCase
     public function test_an_existing_section_is_matched_whatever_its_capitals(): void
     {
         $this->create(['enrolments_form' => 1, 'enrolments' => [['subject_id' => $this->one->id, 'section' => '1a']]]);
-        $student = User::where('email', 'aina@student.test')->sole();
+        $student = User::where('email', 'cb21001@adab.umpsa.edu.my')->sole();
 
         $this->assertSame(['BCS3323' => '1A'], $this->rows($student));
         $this->assertSame(4, Section::where('subject_id', $this->one->id)->count(), 'No second "1a".');
@@ -121,7 +121,7 @@ class EnrolmentFormTest extends TestCase
             ->assertSessionHasErrors('enrolments');
 
         $this->assertStringContainsString('Add its sections under Subjects', session('errors')->first('enrolments'));
-        $this->assertSame(0, User::where('email', 'aina@student.test')->count(), 'The account was not created either.');
+        $this->assertSame(0, User::where('email', 'cb21001@adab.umpsa.edu.my')->count(), 'The account was not created either.');
         $this->assertSame(0, Section::where('name', '9Z')->count());
     }
 
@@ -208,7 +208,7 @@ class EnrolmentFormTest extends TestCase
         $this->create(['enrolments_form' => 1, 'enrolments' => [['subject_id' => '', 'section' => '1A']]])
             ->assertSessionHasErrors('enrolments.0.subject_id');
 
-        $this->assertSame(0, User::where('email', 'aina@student.test')->count());
+        $this->assertSame(0, User::where('email', 'cb21001@adab.umpsa.edu.my')->count());
         $this->assertSame(0, Enrolment::count());
     }
 
@@ -269,8 +269,8 @@ class EnrolmentFormTest extends TestCase
 
     public function test_the_users_list_shows_enrolments_as_chips_and_filters_by_subject(): void
     {
-        $in = User::factory()->student()->create(['name' => 'Enrolled Erin', 'matric_no' => 'A21EC0010']);
-        $out = User::factory()->student()->create(['name' => 'Outside Omar', 'matric_no' => 'A21EC0011']);
+        $in = User::factory()->student()->create(['name' => 'Enrolled Erin', 'matric_no' => 'CB21010']);
+        $out = User::factory()->student()->create(['name' => 'Outside Omar', 'matric_no' => 'CB21011']);
         $this->save($in, ['enrolments' => [['subject_id' => $this->one->id, 'section' => '1A'], ['subject_id' => $this->two->id, 'section' => '1B']]]);
 
         $html = $this->actingAs($this->admin)->get(route('admin.users'))->assertOk()->getContent();

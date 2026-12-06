@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Support\Sections\EnrolmentRules;
+use App\Support\StudentEmail;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,11 +21,13 @@ class UpdateUserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
+            // A student's address is made from the matriculation number unless the administrator typed another
+            // (prepareForValidation). Made from the number, it is only absent when the number is: that error is shown.
+            'email' => [$this->isStudent() && ! $this->typesOwnEmail() ? 'nullable' : 'required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
             'role' => ['required', Rule::in(['admin', 'lecturer', 'student'])],
             'matric_no' => [
-                Rule::requiredIf(fn () => $this->input('role') === 'student'),
-                'nullable', 'string', 'max:20', Rule::unique('users', 'matric_no')->ignore($userId),
+                Rule::requiredIf(fn () => $this->isStudent()),
+                'nullable', 'string', 'max:20', 'regex:'.StudentEmail::PATTERN, Rule::unique('users', 'matric_no')->ignore($userId),
             ],
 
             // Typed in by the administrator, never read from anywhere. Two
@@ -44,19 +47,36 @@ class UpdateUserRequest extends FormRequest
         return EnrolmentRules::messages() + [
             'matric_no.required' => 'A student account needs a matriculation number.',
             'matric_no.unique' => 'That matriculation number already belongs to another account.',
+            'matric_no.regex' => StudentEmail::formatMessage(),
             'cgpa.between' => 'A CGPA runs from 0.00 to 4.00.',
             'cgpa.decimal' => 'Give the CGPA to at most two decimal places, for example 3.47.',
             'cgpa.numeric' => 'The CGPA must be a number, for example 3.47.',
-        ];
+        ] + ($this->isStudent() && ! $this->typesOwnEmail()
+            ? ['email.unique' => 'The email made from this matriculation number already belongs to another account. Use another address for this student, or check the number.']
+            : ($this->isStudent() ? ['email.required' => "Type the student's email address, or use their university address."] : []));
+    }
+
+    protected function isStudent(): bool
+    {
+        return $this->input('role') === 'student';
+    }
+
+    /** A student whose address the administrator typed, instead of the one made from the matriculation number. */
+    protected function typesOwnEmail(): bool
+    {
+        return $this->isStudent() && $this->input('email_choice') === StudentEmail::CHOICE_OTHER;
     }
 
     protected function prepareForValidation(): void
     {
+        $matric = $this->isStudent() ? StudentEmail::normalise(is_string($this->matric_no) ? $this->matric_no : null) : null;
+
         $this->merge([
-            'email' => is_string($this->email) ? strtolower(trim($this->email)) : $this->email,
-            'matric_no' => $this->input('role') === 'student'
-                ? (filled($this->matric_no) ? strtoupper(trim($this->matric_no)) : null)
-                : null,
+            // A student's address follows the matriculation number: changing the number changes the address.
+            'email' => $this->isStudent()
+                ? StudentEmail::resolve($matric, $this->typesOwnEmail() ? StudentEmail::CHOICE_OTHER : StudentEmail::CHOICE_MATRIC, $this->email)
+                : (is_string($this->email) ? strtolower(trim($this->email)) : $this->email),
+            'matric_no' => $matric,
             // Only students carry a CGPA, and an emptied field means none rather
             // than zero — a blank must never be stored as 0.00, which would read
             // as the lowest possible ability.
