@@ -25,7 +25,7 @@
                 title="No subjects assigned yet"
                 body="The administrator assigns subjects to lecturers. Once you have one, you add groups to it and place students in them." />
         @else
-            <section class="grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] items-start gap-[18px]" aria-label="My subjects">
+            <section class="grid grid-cols-[repeat(auto-fill,minmax(min(24rem,100%),1fr))] items-start gap-[18px]" aria-label="My subjects">
                 @foreach ($cards as $i => $card)
                     @php
                         $subject = $card['subject'];
