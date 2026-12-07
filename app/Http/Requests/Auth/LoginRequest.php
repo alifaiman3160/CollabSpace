@@ -46,11 +46,13 @@ class LoginRequest extends FormRequest
      *                  campus can share one public address, and 20 wrong passwords a minute from it is still unusual.
      *   email alone    one account tried from many machines. There is no lockout: once the window passes, the owner
      *                  (or anyone) may try again, so nobody can lock a classmate out for good.
+     *
+     * Every window is one minute, so a student who mistypes ten times waits at most a minute, never longer.
      */
     public const LIMITS = [
-        'email_ip' => [5, 60],
+        'email_ip' => [10, 60],
         'ip' => [20, 60],
-        'email' => [10, 900],
+        'email' => [10, 60],
     ];
 
     public function authenticate(): void

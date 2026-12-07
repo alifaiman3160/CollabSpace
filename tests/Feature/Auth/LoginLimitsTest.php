@@ -39,7 +39,25 @@ class LoginLimitsTest extends TestCase
 
     public function test_the_limits_are_the_ones_agreed(): void
     {
-        $this->assertSame(['email_ip' => [5, 60], 'ip' => [20, 60], 'email' => [10, 900]], LoginRequest::LIMITS);
+        $this->assertSame(['email_ip' => [10, 60], 'ip' => [20, 60], 'email' => [10, 60]], LoginRequest::LIMITS);
+    }
+
+    public function test_ten_wrong_passwords_mean_a_wait_of_one_minute_at_most(): void
+    {
+        $user = User::factory()->create(['must_change_password' => false]);
+
+        foreach (range(1, 10) as $i) {
+            $this->failFrom('203.0.113.7', $user->email);
+        }
+
+        $this->assertPaused($this->signInFrom('203.0.113.7', $user));
+        preg_match('/try again in (\d+) seconds/', session('errors')->first('email'), $m);
+        $this->assertLessThanOrEqual(60, (int) ($m[1] ?? 999));
+
+        $this->travel(61)->seconds();
+
+        $this->signInFrom('203.0.113.7', $user)->assertSessionHasNoErrors();
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_one_address_spraying_many_accounts_is_paused_after_twenty_failures_a_minute(): void
@@ -71,19 +89,18 @@ class LoginLimitsTest extends TestCase
         // A fresh machine with the right password is still paused: the account is being guessed.
         $this->assertPaused($this->signInFrom('198.51.100.50', $user));
 
-        // It is a pause, not a lockout: after the 15-minute window the owner gets in.
-        $this->travel(15)->minutes();
-        $this->travel(1)->seconds();
+        // It is a pause, not a lockout: after the one-minute window the owner gets in.
+        $this->travel(61)->seconds();
 
         $this->signInFrom('198.51.100.50', $user)->assertSessionHasNoErrors();
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_the_original_five_per_account_and_address_limit_still_applies(): void
+    public function test_ten_per_account_and_address_then_a_pause(): void
     {
         $user = User::factory()->create(['must_change_password' => false]);
 
-        foreach (range(1, 5) as $i) {
+        foreach (range(1, 10) as $i) {
             $this->failFrom('203.0.113.7', $user->email);
         }
 
