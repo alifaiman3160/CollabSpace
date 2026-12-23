@@ -93,7 +93,8 @@ main() {
     chmod 640 .env
 
     step "Backup before migrating"
-    if [ -x "$BACKUP_CMD" ]; then
+    # -e, not -x: the script is root-only (mode 700), so -x is false for the user who deploys.
+    if [ -e "$BACKUP_CMD" ]; then
         sudo "$BACKUP_CMD"
     else
         printf '    %s not installed; skipped. Run provision.sh to install it.\n' "$BACKUP_CMD"
