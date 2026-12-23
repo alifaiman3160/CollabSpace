@@ -843,6 +843,8 @@ Run `php artisan migrate` first.
 | 13p.11 | Type half a message in one group, switch to another, type something else, then switch back | Each group's unsent text comes back when you return to it. Reload the page and the drafts are gone (they are never stored). |
 | 13p.12 | Click several groups very quickly | Only the last group you clicked ends up open, and no messages from an earlier group ever show under the newer group's name. Polling follows the open group. |
 | 13p.13 | Keyboard and screen reader; reduce-motion | Tab to a row and press Enter: the chat switches and focus stays on that row. "Opened <group>" is announced. With reduce-motion on, the switch is instant with no fade and no placeholder. With JavaScript off, the rows are ordinary links and each opens its chat as a full page. Under about 900px the chips above the conversation switch in place too. |
+| 13p.14 | Tap one of your own messages, then **Delete for everyone** (two accounts open) | A dialog asks "Delete message?" with Delete for everyone, Delete for me and Cancel. You see "You deleted this message"; the other account sees "This message was deleted" within five seconds. Any file is gone, the notification quoting it is gone, and the points it earned are taken back. |
+| 13p.15 | Tap someone else's message | Only Delete for me and Cancel. It leaves your chat, dashboard and group list; everyone else still sees it. For a picture or a file, use the bin beside it. |
 ## 13q. Documents editor for reports
 
 | Step | Action | Expected |

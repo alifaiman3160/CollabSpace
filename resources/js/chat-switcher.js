@@ -39,6 +39,7 @@ export default ({ current, groups }) => ({
 
         this.listen('chat-opened', (event) => this.opened(event.detail?.id ?? this.want))
         this.listen('chat-missing', () => this.settle())
+        this.listen('chat-latest-changed', (event) => this.relabel(event.detail))
     },
 
     /* Window listeners are removed when the page is left (wire:navigate keeps the window), so repeated
@@ -46,6 +47,22 @@ export default ({ current, groups }) => ({
     listen(name, handler) {
         window.addEventListener(name, handler)
         this.listeners.push([name, handler])
+    },
+
+    /** After a deletion, the group's row says what its newest message is now instead of quoting the deleted one. */
+    relabel({ id, text, time }) {
+        const row = this.$root.querySelector(`[data-group-row][data-group-id="${id}"]`)
+        const preview = row?.querySelector('[data-preview]')
+        const stamp = row?.querySelector('[data-last-time]')
+
+        if (preview) {
+            const line = document.createElement('span')
+            line.className = 'truncate'
+            line.textContent = text
+            preview.replaceChildren(line)
+        }
+
+        if (stamp) stamp.textContent = time
     },
 
     destroy() {

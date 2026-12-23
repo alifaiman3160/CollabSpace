@@ -46,7 +46,7 @@ class GroupController extends LecturerController
                 'tasks as tasks_overdue' => fn ($q) => $q->overdue(),
                 // Feed the delete confirmation with what the cascade would take.
                 'documents as documents_count',
-                'messages as messages_count',
+                'messages as messages_count' => fn ($q) => $q->whereNull('deleted_at'),
             ])
             ->orderBy('subject_id')
             ->orderBy('name')
@@ -131,7 +131,7 @@ class GroupController extends LecturerController
                 'tasks as tasks_done' => fn ($q) => $q->where('status', Task::STATUS_DONE),
                 'tasks as tasks_overdue' => fn ($q) => $q->overdue(),
                 'documents as documents_count',
-                'messages as messages_count',
+                'messages as messages_count' => fn ($q) => $q->whereNull('deleted_at'),
             ]);
 
         return view('lecturer.groups.show', [

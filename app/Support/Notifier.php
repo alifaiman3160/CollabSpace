@@ -104,19 +104,41 @@ class Notifier
     /** A chat message. The preview is trimmed so the row stays readable. */
     public function messagePosted(Message $message, User $actor): void
     {
-        $preview = $message->body !== null
-            ? Str::limit(trim($message->body), 70)
-            : ($message->file_name ? 'sent a file: '.$message->file_name : 'sent a message');
-
-        $body = $message->body !== null ? "{$actor->name}: {$preview}" : "{$actor->name} {$preview}";
-
         $this->fanOut(
             $message->group_id,
             $actor,
             'chat_message',
-            fn () => $body,
+            fn () => $this->messageText($message, $actor),
             route('student.chat.show', $message->group_id, false),
+            $message->getKey(),
         );
+    }
+
+    /**
+     * A message was deleted for everyone: the notifications that quote it go too. Call this while the message still
+     * has its text. Notifications written before they carried the message's id are matched by wording and time.
+     */
+    public function messageDeleted(Message $message, User $actor): void
+    {
+        AppNotification::query()
+            ->where('type', 'chat_message')
+            ->where('link', route('student.chat.show', $message->group_id, false))
+            ->where(fn ($q) => $q
+                ->where('reference_id', $message->getKey())
+                ->orWhere(fn ($old) => $old
+                    ->whereNull('reference_id')
+                    ->where('message', Str::limit($this->messageText($message, $actor), 500, ''))
+                    ->whereBetween('created_at', [$message->created_at->copy()->subMinute(), $message->created_at->copy()->addMinute()])))
+            ->delete();
+    }
+
+    protected function messageText(Message $message, User $actor): string
+    {
+        $preview = $message->body !== null
+            ? Str::limit(trim($message->body), 70)
+            : ($message->file_name ? 'sent a file: '.$message->file_name : 'sent a message');
+
+        return $message->body !== null ? "{$actor->name}: {$preview}" : "{$actor->name} {$preview}";
     }
 
     /** A lecturer has put a student into a group. */
@@ -411,13 +433,13 @@ class Notifier
      *
      * @param  \Closure():string  $message
      */
-    protected function fanOut(int $groupId, User $actor, string $type, \Closure $message, string $link): void
+    protected function fanOut(int $groupId, User $actor, string $type, \Closure $message, string $link, ?int $referenceId = null): void
     {
         $recipients = Group::find($groupId)?->groupMembers()
             ->where('user_id', '!=', $actor->getKey())
             ->pluck('user_id') ?? collect();
 
-        $this->writeMany($recipients->all(), $type, $message, $link);
+        $this->writeMany($recipients->all(), $type, $message, $link, $referenceId);
     }
 
     /**

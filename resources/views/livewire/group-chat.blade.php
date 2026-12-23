@@ -29,6 +29,26 @@
          lightbox: null,
          atBottom: true,
          unseen: false,
+         newest: 0,
+         removing: null,
+         tapping: null,
+         lastId() {
+             return Number([...$refs.thread.querySelectorAll('[data-message-id]')].pop()?.dataset.messageId ?? 0)
+         },
+         // Tapping a message asks about deleting it. Links and pictures keep their own tap, and the short wait
+         // lets a double click or a drag select text instead.
+         tap(event) {
+             clearTimeout(this.tapping)
+             const message = event.target.closest('[data-tap]')?.closest('[data-message-id]')
+             if (! message || event.detail > 1 || event.target.closest('a, button')) { return }
+             this.tapping = setTimeout(() => {
+                 if (! String(window.getSelection())) { message.querySelector('[data-delete-message]')?.click() }
+             }, 250)
+         },
+         remove(method) {
+             $wire[method](this.removing.id)
+             this.removing = null
+         },
          toBottom(smooth = false) {
              const el = $refs.thread
              if (el) { el.scrollTo({ top: el.scrollHeight, behavior: smooth && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }) }
@@ -37,21 +57,25 @@
          watch() {
              const el = $refs.thread
              if (! el) { return }
+             this.newest = this.lastId()
              el.addEventListener('scroll', () => {
                  this.atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80
                  if (this.atBottom) { this.unseen = false }
              }, { passive: true })
              // A poll that adds messages keeps a reader at the bottom where they are, and leaves
              // someone who has scrolled up exactly where they are, with a button to jump down.
+             // Only a newer message counts as new: a deleted one changes the thread too.
              new MutationObserver(() => {
-                 if (this.atBottom) { this.toBottom() } else { this.unseen = true }
+                 const last = this.lastId()
+                 if (this.atBottom) { this.toBottom() } else if (last > this.newest) { this.unseen = true }
+                 this.newest = last
              }).observe(el, { childList: true, subtree: true })
          },
      }"
      x-init="$nextTick(() => { toBottom(); watch() })"
      x-on:chat-message-sent.window="$nextTick(() => toBottom(true))"
-     x-on:chat-opened.window="atBottom = true; $nextTick(() => toBottom())"
-     x-on:keydown.escape.window="lightbox = null">
+     x-on:chat-opened.window="atBottom = true; removing = null; $nextTick(() => toBottom())"
+     x-on:keydown.escape.window="lightbox = null; removing = null">
 
     {{-- The group this conversation is for. It is part of the component, so it changes in the same
          step as the messages and one can never sit under the other's header. --}}
@@ -87,7 +111,8 @@
         <div x-ref="thread"
              class="flex h-full flex-col gap-1 overflow-y-auto bg-transparent px-5 py-4"
              role="log"
-             aria-label="Group chat messages">
+             aria-label="Group chat messages"
+             x-on:click="tap($event)">
 
             @forelse ($days as $date => $messages)
                 @php
@@ -135,7 +160,7 @@
                             : ($continues ? 'rounded-tl-md ' : '').(! $endsRun ? 'rounded-bl-md' : '');
                     @endphp
 
-                    <article wire:key="msg-{{ $message->id }}" data-cs-item @if ($emojiOnly) data-emoji-only @endif
+                    <article wire:key="msg-{{ $message->id }}" data-message-id="{{ $message->id }}" data-cs-item @if ($emojiOnly) data-emoji-only @endif
                              class="flex items-end gap-2.5 {{ $mine ? 'flex-row-reverse' : '' }} {{ $continues ? 'mt-0.5' : 'mt-3' }}">
 
                         {{-- Other people's avatar leads a run; my own messages carry none. --}}
@@ -147,13 +172,19 @@
                             @endif
                         @endunless
 
-                        <div class="flex min-w-0 max-w-[68%] flex-col gap-0.5 {{ $mine ? 'items-end' : 'items-start' }}">
+                        <div class="flex min-w-0 max-w-[68%] flex-col gap-0.5 {{ $mine ? 'items-end' : 'items-start' }}" data-tap>
 
                             @if (! $mine && ! $continues)
                                 <span class="rounded-pill bg-white/85 px-2 py-px text-meta font-bold {{ $tone['name'] }}" data-sender>{{ $message->user->name }}</span>
                             @endif
 
-                            @if ($emojiOnly)
+                            @if ($message->isDeleted())
+                                {{-- Deleted for everyone: the place it held, and nothing of what it said. --}}
+                                <p class="flex w-fit max-w-full items-center gap-1.5 rounded-[18px] border border-surface-line bg-white/75 px-3.5 py-2 text-body italic leading-[1.45] text-ink-600 {{ $corners }}" data-deleted>
+                                    <x-icon name="trash" size="14" class="shrink-0" />
+                                    {{ $message->deletedLabel($me) }}
+                                </p>
+                            @elseif ($emojiOnly)
                                 <p class="px-1 text-[2rem] leading-[1.2]">{{ $message->body }}</p>
                             @else
                                 <div class="flex w-fit max-w-full flex-col gap-2 rounded-[18px] px-3.5 py-2 {{ $corners }}
@@ -205,6 +236,15 @@
                                 </span>
                             @endif
                         </div>
+
+                        {{-- The same question from a button: for the keyboard, and for a picture or a file, which take the tap
+                             themselves. Quiet, but always there. --}}
+                        <button type="button" title="Delete message" data-delete-message
+                                x-on:click="removing = { id: {{ $message->id }}, everyone: @js($mine && ! $message->isDeleted()) }"
+                                class="interactive flex size-8 shrink-0 items-center justify-center self-center rounded-pill text-ink-400 hover:bg-danger-bg hover:text-danger-text">
+                            <x-icon name="trash" size="15" />
+                            <span class="sr-only">Delete message</span>
+                        </button>
                     </article>
                 @endforeach
             @empty
@@ -340,6 +380,34 @@
         </p>
     </form>
     @endif
+
+    {{-- Delete, the way WhatsApp asks: the choice is the confirmation. "For everyone" is only for my own messages.
+         Moved to the body, because inside the page it sits under the sidebar, which on a phone covers part of it. --}}
+    @teleport('body')
+    <div x-show="removing" x-cloak x-trap="removing"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4"
+         role="dialog" aria-modal="true" aria-labelledby="delete-message-title" data-delete-dialog>
+
+        <div class="absolute inset-0 bg-ink/40" x-on:click="removing = null"></div>
+
+        <div class="relative w-full max-w-sm rounded-panel bg-surface p-6 shadow-modal">
+            <h2 id="delete-message-title" class="text-h3 font-bold tracking-title">Delete message?</h2>
+            <p class="mt-1.5 text-body leading-[1.55] text-ink-600"
+               x-text="removing?.everyone
+                   ? 'Delete for everyone removes it from the whole group, with any file and the contribution points it earned. This cannot be undone.'
+                   : 'It is removed from your chat only. The rest of the group can still see it.'"></p>
+
+            <div class="mt-5 flex flex-col gap-2">
+                <button type="button" x-show="removing?.everyone" x-on:click="remove('deleteForEveryone')"
+                        class="btn-motion rounded-pill bg-danger px-5 py-3 text-nav font-bold text-white hover:bg-danger-deep">Delete for everyone</button>
+                <button type="button" x-on:click="remove('deleteForMe')"
+                        class="btn-motion rounded-pill bg-danger-bg px-5 py-3 text-nav font-bold text-danger-text hover:bg-surface-hover">Delete for me</button>
+                <button type="button" autofocus x-on:click="removing = null"
+                        class="btn-motion rounded-pill bg-surface-muted px-5 py-3 text-nav font-bold text-ink hover:bg-surface-hover">Cancel</button>
+            </div>
+        </div>
+    </div>
+    @endteleport
 
     {{-- Lightbox --}}
     <div x-show="lightbox" x-cloak

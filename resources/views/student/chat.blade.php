@@ -58,7 +58,7 @@
                                    @if ($isCurrent) aria-current="page" @endif
                                    x-bind:aria-current="current === {{ $g->id }} ? 'page' : null"
                                    x-on:click="go($event, {{ $g->id }})"
-                                   data-group-row data-search="{{ mb_strtolower($g->name.' '.$g->subject->code) }}"
+                                   data-group-row data-search="{{ mb_strtolower($g->name.' '.$g->subject->code) }}" data-group-id="{{ $g->id }}"
                                    x-show="q === '' || $el.dataset.search.includes(q.toLowerCase().trim())"
                                    class="group relative flex items-center gap-3 px-4 py-3 transition-colors duration-150 ease-out aria-[current=page]:bg-periwinkle-soft not-aria-[current=page]:hover:bg-surface-muted">
                                     {{-- On every row, shown on the open one: it fades from row to row. --}}
@@ -75,6 +75,8 @@
                                         <span class="flex items-center gap-1 truncate text-label text-ink-600" data-preview>
                                             @if (! $last)
                                                 No messages yet
+                                            @elseif ($last->isDeleted())
+                                                <span class="truncate italic">{{ $last->deletedLabel($me) }}</span>
                                             @elseif ($last->hasAttachment() && ! $last->body)
                                                 <span class="shrink-0 font-semibold">{{ $last->user_id === $me ? 'You' : \Illuminate\Support\Str::before($last->user->name, ' ') }}:</span>
                                                 <x-icon name="file" size="12" class="shrink-0" />
@@ -87,7 +89,7 @@
 
                                     @if ($last)
                                         <span class="shrink-0 self-start pt-0.5 text-tiny font-medium text-ink-600" title="{{ $last->created_at->format('j F Y, g:ia') }}" data-last-time>
-                                            {{ $last->created_at->isToday() ? $last->created_at->diffForHumans(short: true) : $last->created_at->format('j M') }}
+                                            {{ $last->previewTime() }}
                                         </span>
                                     @endif
                                 </a>

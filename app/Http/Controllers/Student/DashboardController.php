@@ -76,6 +76,7 @@ class DashboardController extends StudentController
 
             'recentMessages' => Message::query()
                 ->whereIn('group_id', $groupIds)
+                ->visibleTo($me->id)
                 ->with(['user', 'group'])
                 ->latest()
                 ->take(8)

@@ -274,6 +274,9 @@
                                             </span>
                                         </div>
                                         <p class="line-clamp-2 text-meta text-ink-400">
+                                            @if ($message->isDeleted())
+                                                <span class="italic">{{ $message->deletedLabel() }}</span>
+                                            @endif
                                             @if ($message->hasAttachment())
                                                 <span class="inline-flex items-center gap-1 font-semibold text-ink-600">
                                                     <x-icon name="file" size="12" />{{ $message->file_name }}

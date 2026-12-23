@@ -35,9 +35,10 @@ class ChatController extends StudentController
             'hasGroup' => true,
             'group' => $groups->firstWhere('id', $group->id) ?? $group->load('subject'),
             'groups' => $groups,
-            // The newest message of each of this student's groups, for the list on the left.
+            // The newest message of each of this student's groups, for the list on the left. One they deleted for
+            // themselves is skipped, so the row falls back to the message before it.
             'lastMessages' => Message::query()
-                ->whereIn('id', Message::query()->selectRaw('max(id)')->whereIn('group_id', $groups->modelKeys())->groupBy('group_id'))
+                ->whereIn('id', Message::query()->selectRaw('max(id)')->whereIn('group_id', $groups->modelKeys())->visibleTo(auth()->id())->groupBy('group_id'))
                 ->with('user:id,name')
                 ->get()
                 ->keyBy('group_id'),

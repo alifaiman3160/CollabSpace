@@ -161,6 +161,19 @@ class ActivityRecorder
         return $this->record($message->user_id, $message->group_id, 'file_uploaded', $message->getKey(), $at);
     }
 
+    /**
+     * A message deleted for everyone gives back what it earned, text and file alike. Otherwise a student could post
+     * filler, collect the points and remove the evidence, leaving a score with nothing behind it.
+     */
+    public function messageDeleted(Message $message): int
+    {
+        return ActivityLog::query()
+            ->where('group_id', $message->group_id)
+            ->whereIn('activity_type', ['message_sent', 'file_uploaded'])
+            ->where('reference_id', $message->getKey())
+            ->delete();
+    }
+
     /** Has this sender already earned the day's worth of message score here? */
     public function dailyMessageCapReached(int $userId, int $groupId, ?CarbonInterface $at = null): bool
     {

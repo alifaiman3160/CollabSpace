@@ -7,6 +7,8 @@ use App\Models\Message;
 use App\Support\ActivityRecorder;
 use App\Support\GroupFiles;
 use App\Support\Notifier;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\On;
@@ -226,6 +228,90 @@ class GroupChat extends Component
         $this->dispatch('chat-message-sent');
     }
 
+    /** Takes a message, anyone's, out of my own view. Nobody else notices, and no points change. */
+    public function deleteForMe(int $id): void
+    {
+        $this->authorizedGroup($this->group);
+
+        $message = $this->messageInThisGroup($id);
+
+        // Already gone, from another tab perhaps: nothing left to do.
+        if ($message === null) {
+            return;
+        }
+
+        $message->hiddenBy()->syncWithoutDetaching([auth()->id()]);
+
+        $this->announceLatest();
+    }
+
+    /**
+     * Takes back my own message for the whole group. The text and the file are really removed, not just hidden; the
+     * empty row stays so the thread can say a message was deleted. The notifications quoting it and the points it
+     * earned go with it.
+     */
+    public function deleteForEveryone(int $id): void
+    {
+        $this->authorizedGroup($this->group);
+
+        $message = $this->messageInThisGroup($id);
+
+        if ($message === null || $message->isDeleted()) {
+            return;
+        }
+
+        // The view only offers this on my own messages, but the call can be made by hand.
+        abort_unless($message->user_id === auth()->id(), 403);
+
+        $file = $message->file_path;
+
+        DB::transaction(function () use ($message) {
+            app(Notifier::class)->messageDeleted($message, auth()->user());
+            app(ActivityRecorder::class)->messageDeleted($message);
+
+            $message->forceFill([
+                'body' => null,
+                'file_path' => null,
+                'file_name' => null,
+                'file_size' => null,
+                'deleted_at' => now(),
+            ])->save();
+        });
+
+        // After the commit, so a rollback can never leave a message pointing at a file that is gone.
+        if ($file !== null) {
+            Storage::disk(GroupFiles::DISK)->delete($file);
+        }
+
+        $this->announceLatest();
+    }
+
+    /** Scoped to the open group, so an id from another group finds nothing. */
+    protected function messageInThisGroup(int $id): ?Message
+    {
+        return Message::query()
+            ->where('group_id', $this->group->id)
+            ->visibleTo(auth()->id())
+            ->find($id);
+    }
+
+    /** Tells the group list beside the thread what its newest message is now, so it stops quoting a deleted one. */
+    protected function announceLatest(): void
+    {
+        $last = Message::query()
+            ->where('group_id', $this->group->id)
+            ->visibleTo(auth()->id())
+            ->with('user:id,name')
+            ->latest('id')
+            ->first();
+
+        $this->dispatch('chat-latest-changed',
+            id: $this->group->id,
+            text: $last?->previewFor(auth()->id()) ?? 'No messages yet',
+            time: $last?->previewTime() ?? '',
+        );
+    }
+
     public function removeAttachment(): void
     {
         $this->reset('attachment');
@@ -236,6 +322,7 @@ class GroupChat extends Component
     {
         $messages = Message::query()
             ->where('group_id', $this->group->id)
+            ->visibleTo(auth()->id())
             ->with('user')
             ->oldest()
             ->get();
